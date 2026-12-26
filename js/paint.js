@@ -13,6 +13,11 @@ const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=
 export const CAPS=[{n:'Skinny cap',a:.006,b:.011,q:.075},{n:'Standard cap',a:.010,b:.024,q:.17},{n:'Fat cap',a:.026,b:.047,q:.52}];
 const NZ=new Float32Array(65536);for(let i=0;i<65536;i++){let s=0;for(let k=0;k<3;k++)s-=Math.log(1-Math.random()*.9999);NZ[i]=s/3}
 const SCL={wall:1.9,stone:2,rubble:1.7,brick:1.6,smooth:3,dress:3,trim:3},CAV={wall:.6,stone:1,rubble:1,brick:.8,smooth:.3,dress:.3,trim:.3,metal:.15,shutter:.1};
+// fine enough to see the dots a thin coat is made of: a tile of blobs of every size, two and a half millimetres and up
+let gt=null;const grit=()=>{if(gt)return gt;const n=256,A=new Float32Array(n*n),O=new Uint8Array(n*n);let s=77;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<n*n;i++)A[i]=r();
+  const B=A.slice(),m=n-1;for(let j=0;j<n;j++)for(let i=0;i<n;i++){let v=0;for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)v+=A[(j+b&m)*n+(i+a&m)]*(a||b?a&&b?.3:.6:1);B[j*n+i]=v}
+  const I=Uint32Array.from({length:n*n},(_,i)=>i).sort((a,b)=>B[a]-B[b]);I.forEach((o,i)=>{O[o]=i/(n*n)*255});
+  gt=new THREE.DataTexture(O,n,n,THREE.RedFormat);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.generateMipmaps=true;gt.minFilter=THREE.LinearMipmapLinearFilter;gt.magFilter=THREE.LinearFilter;gt.needsUpdate=true;return gt};
 // what a sheet is reckoned on (6 MB): the names that are up before you come are done one after another, on the same one
 let slate=null;const FAR=220;
 let np=0;class Patch{
@@ -25,10 +30,10 @@ let np=0;class Patch{
     for(const[a,b,c,d,o,mat,uo]of ar){const s0=Math.max(a,this.x0,0),s1=Math.min(b,this.x0+SZ,s.L),y0=Math.max(c,this.y0),y1=Math.min(d,this.y0+SZ);if(s1-s0<.01||y1-y0<.01)continue;const i=P.length/3,sc=SCL[mat]||2,cv=CAV[mat]||0;
       for(const[S,Y]of[[s0,y0],[s1,y0],[s1,y1],[s0,y1]]){P.push(s.ax+s.dx*S+s.nx*(o+.004),Y,s.az+s.dz*S+s.nz*(o+.004));U.push((S-this.x0)/SZ,(Y-this.y0)/SZ);U1.push((S+uo)/sc,Y/sc);C.push(cv)}I.push(i,i+1,i+2,i,i+2,i+3)}
     const g=new THREE.BufferGeometry(),F=(n,a,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(a,k));F('position',P,3);F('uv',U,2);F('uv1',U1,2);F('cav',C,1);const nn=[];for(let i=0;i<P.length/3;i++)nn.push(s.nx,0,s.nz);F('normal',nn,3);g.setIndex(I);
-    const m=dress(new THREE.MeshStandardMaterial({map:this.ta,transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'paint2',uniforms:{film:{value:this.tb},wn:{value:slats?W.M.shutter.normalMap:nm},hug:{value:slats?1:0},tdir:{value:new THREE.Vector3(s.dx,0,s.dz)}},
-      vpars:'attribute vec2 uv1;attribute float cav;varying vec2 vU1;varying float vCav;',vbegin:'vU1=uv1;vCav=cav;',fpars:'uniform sampler2D film,wn;uniform vec3 tdir;uniform float hug;varying vec2 vU1;varying float vCav;float pW=0.,pF=0.;vec3 pN=vec3(0.,0.,1.);',
+    const m=dress(new THREE.MeshStandardMaterial({map:this.ta,transparent:true,depthWrite:false,roughness:.5,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'paint2',uniforms:{film:{value:this.tb},wn:{value:slats?W.M.shutter.normalMap:nm},hug:{value:slats?1:0},fine:this.fine={value:0},grit:{value:grit()},tdir:{value:new THREE.Vector3(s.dx,0,s.dz)}},
+      vpars:'attribute vec2 uv1;attribute float cav;varying vec2 vU1;varying float vCav;',vbegin:'vU1=uv1;vCav=cav;',fpars:'uniform sampler2D film,wn;uniform vec3 tdir;uniform float hug,fine;uniform sampler2D grit;varying vec2 vU1;varying float vCav;float pW=0.,pF=0.;vec3 pN=vec3(0.,0.,1.);',
       // pits and joints in the stone stay bare until the coat is thick
-      color:'{vec2 fw=texture2D(film,vMapUv,1.3).rg;pF=fw.r*fw.r*4.;pW=fw.g;pN=texture2D(wn,vU1).xyz*2.-1.;float pit=clamp((1.-pN.z)*1.9+(texture2D(sootMap,vU1*1.9).g<.12?.25:0.),0.,.85)*vCav*exp(-pF*.55);diffuseColor.a=smoothstep(pit*.75,min(1.,pit*.75+.42+.4*(1.-pit)),diffuseColor.a);if(diffuseColor.a<.004)discard;diffuseColor.rgb*=mix(1.,.80,pW)*(1.-.12*clamp(pF-.8,0.,1.));}',
+      color:'{if(fine>0.)diffuseColor.a=pow(diffuseColor.a,.78);vec2 fw=texture2D(film,vMapUv,1.3).rg;pF=fw.r*fw.r*4.;pW=fw.g;pN=texture2D(wn,vU1).xyz*2.-1.;float pit=clamp((1.-pN.z)*1.9+(texture2D(sootMap,vU1*1.9).g<.12?.25:0.),0.,.85)*vCav*exp(-pF*.55);diffuseColor.a=smoothstep(pit*.75,min(1.,pit*.75+.42+.4*(1.-pit)),diffuseColor.a);if(fine>0.){vec2 g9=vMapUv*5.,w9=fwidth(g9)*256.;float a9=diffuseColor.a;diffuseColor.a=clamp(a9+(texture2D(grit,g9).r-.5)*a9*(1.-a9)*2.6*(1.-smoothstep(.7,3.2,max(w9.x,w9.y))),0.,1.);}if(diffuseColor.a<.004)discard;diffuseColor.rgb*=mix(1.,.80,pW)*(1.-.12*clamp(pF-.8,0.,1.));}',
       rough:'roughnessFactor=mix(mix(.62,.42,clamp(pF,0.,1.)),.07,smoothstep(.05,.7,pW)*clamp(pF*1.6,0.,1.));',
       normal:'{vec2 e=vec2(.0034,0.);vec2 g=vec2(texture2D(film,vMapUv+e.xy,1.).r-texture2D(film,vMapUv-e.xy,1.).r,texture2D(film,vMapUv+e.yx,1.).r-texture2D(film,vMapUv-e.yx,1.).r)*smoothstep(.42,.78,texture2D(film,vMapUv,2.).r);vec2 w=pN.xy*mix(vCav*.75*exp(-pF*.5),1.,hug);vec3 n=normalize(vWn+tdir*(w.x-g.x*1.15)+vec3(0.,1.,0.)*(w.y-g.y*1.15));normal=normalize((viewMatrix*vec4(n,0.)).xyz);}'});
     this.m=new THREE.Mesh(g,m);this.m.receiveShadow=true;this.m.renderOrder=3+(np++)*.0005;scene.add(this.m);patches.push(this);
@@ -68,14 +73,23 @@ let np=0;class Patch{
   drop(X,Y,r,a,c){const x0=Math.max(0,Math.floor(X-r-1)),x1=Math.min(N-1,Math.ceil(X+r+1)),y0=Math.max(0,Math.floor(Y-r-1)),y1=Math.min(N-1,Math.ceil(Y+r+1));if(x1<x0||y1<y0)return;this.mark(x0,y0,x1,y1);for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-X,j-Y),v=Math.min(1,Math.max(0,r+.5-d));if(v>0)this.put(j*N+i,a*v,c)}}
   run(x,y,c){for(const d of this.dr)if(Math.abs(d.x-x)<13*Z&&y-d.y<70*Z&&d.y-y<20*Z){if(d.m<62)d.m+=.3;return}this.dr.push({x,y,m:0,v:0,c,age:0,ph:Math.random()*9})}
   // a run gathers wet paint, gets heavier and faster, leaves a thin trail, and stops when it has given it all away
-  flow(dt){for(const d of this.dr){d.age+=dt;const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
+  flow(dt){for(const d of this.dr){d.age+=dt;if(d.L){this.trickle(d);continue}const w=Math.min(5.2,1.3+Math.sqrt(Math.max(0,d.m))*.42)*Z,R=Math.ceil(w*2.2),X=Math.round(d.x),Y=Math.round(d.y);
       for(let j=-1;j<=R;j++)for(let i=-R;i<=R;i++){const a=X+i,b=Y+j;if(a<0||a>=N||b<0||b>=N)continue;const o=b*N+a,f=this.film[o];if(f>1.5&&d.m<62&&this.wet[o]>.22){const g=(f-1.5)*Math.min(1,dt*4);this.film[o]-=g;d.m+=g/ZZ}}
       const vis=Math.exp(-d.age*.11),tv=d.m>3?Math.min(150,(d.m-3)*2.1)*vis*Z:0;d.v+=(tv-d.v)*Math.min(1,dt*4);let go=d.v*dt;const lay=.42;
       while(go>0){const h=Math.min(.5,go);go-=h;d.y-=h;d.x+=Math.sin(d.y*.05/Z+d.ph)*.035+(d.jx=(d.jx||0)*.93+(Math.random()-.5)*.016);if(d.y<1||d.x<4||d.x>N-5){d.m=0;d.dead=1;break}const tw=w*.62;for(let i=-Math.ceil(tw);i<=Math.ceil(tw);i++){const a=Math.floor(d.x)+i,q=1-Math.abs(a+.5-d.x)/(tw+.7);if(q<=0)continue;const Yf=Math.floor(d.y),fy=d.y-Yf;for(let z=0;z<2;z++){const o=(Yf+z)*N+a,g=lay*h*Math.sqrt(q)*(z?fy:1-fy);if(this.film[o]<1.05){this.put(o,g*1.7,d.c);d.m-=g*.62/ZZ}else d.m-=g*.05/ZZ}}}
       this.mark(X-R-3,Math.floor(d.y)-10,X+R+3,Y+R+3);
       if(!d.dead&&((d.m<3.2&&d.age>.8)||d.age>24)){const b=Math.min(3.6*Z,w*.8);this.drop(d.x,d.y-b*.4,b,.9,d.c);d.dead=1}}
-    for(let i=0;i<this.dr.length;i++)for(let j=i+1;j<this.dr.length;j++){const a=this.dr[i],b=this.dr[j];if(!a.dead&&!b.dead&&Math.abs(a.x-b.x)<4*Z&&Math.abs(a.y-b.y)<6*Z){a.m+=b.m;a.v=Math.max(a.v,b.v);b.dead=1}}
+    for(let i=0;i<this.dr.length;i++)for(let j=i+1;j<this.dr.length;j++){const a=this.dr[i],b=this.dr[j];if(!a.dead&&!b.dead&&!a.L&&!b.L&&Math.abs(a.x-b.x)<4*Z&&Math.abs(a.y-b.y)<6*Z){a.m+=b.m;a.v=Math.max(a.v,b.v);b.dead=1}}
     this.dr=this.dr.filter(d=>!d.dead)}
+  // A run whose length is settled beforehand (puff's kind): L points long, w across at its head. It starts quickly, goes ever slower, and is the same whatever the
+  // time between two pictures. d.go: how far it has got, in half points
+  trickle(d){const T=.9+d.L/(120*Z),to=Math.min(1,1.04*(1-Math.exp(-d.age/T)))*d.L,c=d.c;for(d.go=d.go||0;d.go<to;d.go+=.5){const s=d.go,u=s/d.L,m=s/Z,
+        x=d.x+(Math.sin(m*.031+d.ph)-Math.sin(d.ph)+.55*(Math.sin(m*.083+d.ph*2.3)-Math.sin(d.ph*2.3)))*d.jig*Z,y=d.y-s,w=d.w*(.62+.38*Math.exp(-s/(7*Z))+.13*Math.sin(m*.11+d.ph*3)*Math.sin(m*.037+d.ph)),r=w*.5;
+        if(y<1||x<4||x>N-5){d.go=d.L;break}const a=(.62-.2*u)*(c.hide||1),X=Math.floor(x),Y=Math.floor(y),fy=y-Y,h=Math.ceil(r+1);
+        for(let i=-h;i<=h;i++){const q=Math.min(1,r+.55-Math.abs(X+i-x));if(q<=0)continue;for(let z=0;z<2;z++){const o=(Y+z)*N+X+i;this.put(o,a*q*(z?fy:1-fy),c);if(this.film[o]>2.1)this.film[o]=2.1}}
+        }
+      const x=d.x,j=(3*d.jig+2)*Z+d.w+3;this.mark(Math.floor(x-j),Math.floor(d.y-d.go)-4,Math.ceil(x+j),Math.ceil(d.y)+3);
+      if(d.go>=d.L){const m=d.L/Z,X=d.x+(Math.sin(m*.031+d.ph)-Math.sin(d.ph)+.55*(Math.sin(m*.083+d.ph*2.3)-Math.sin(d.ph*2.3)))*d.jig*Z,Y=d.y-d.L;for(let k=0;k<3;k++)this.drop(X,Y+k*d.w*.3,d.w*(.5+.09*(2-k)),.8,c);d.dead=1}}
   // drying only touches the wetness, and only where there is paint: everything else on the sheet stays as the chip has it
   tick(dt){if(this.dr.length)this.flow(dt);let dry=0;if(this.wetT>0){this.wetT-=dt;this.wq=(this.wq||0)+dt;if(this.wq>.45){const w=this.wet,k=this.wq/24,[a,b,c,d]=this.bb,B=this.cb,f=this.film;for(let j=b;j<=d;j++)for(let i=j*N+a,e=j*N+c;i<=e;i++)if(w[i]>0){w[i]=Math.max(0,w[i]-k*(1.25-.5*Math.min(1,f[i])));B[i*2+1]=w[i]*255}this.wq=0;dry=c>=a&&d>=b}}
     const[a,b,c,d]=this.d,any=c>=a&&d>=b;if(any){const A=this.ca,B=this.cb;for(let j=b;j<=d;j++)for(let i=a;i<=c;i++){const o=j*N+i,p=o*4;A[p]=this.col[o*3];A[p+1]=this.col[o*3+1];A[p+2]=this.col[o*3+2];A[p+3]=this.cov[o]*255;B[o*2]=Math.sqrt(Math.min(1,this.film[o]*.25))*255;B[o*2+1]=this.wet[o]*255}this.send(this.ta,this.sa,this.d)}if(dry&&any){const D=this.bb;this.wide(this.d,D[0],D[1],D[2],D[3])}if(any||dry){this.send(this.tb,this.sb,any?this.d:this.bb);this.up=1;this.clean()}
@@ -108,6 +122,28 @@ export function sprayAt(h,team,r,flow){if(team==='hearts')log(h.s,h.u,h.y,r*.46,
 export function sprayRay(o,d,team,dt,cap=1,press=1){const h=rayWall(o,d,3.4);if(!h)return null;const C=CAPS[cap],s=h.s,sg=C.a+C.b*h.t,cs=Math.max(.24,-(d.x*s.nx+d.z*s.nz));let au=d.x*s.dx+d.z*s.dz,ay=d.y;const l=Math.hypot(au,ay);if(l>.02){au/=l;ay/=l}else{au=1;ay=0}
   const lost=Math.exp(-Math.max(0,h.t-1.2)*.55),pk=C.q*press*lost*dt/(6.283*sg*sg)*cs,p=patchAt(h,true);if(team==='hearts')log(s,h.u,h.y,sg,pk);p.jet(h.u,h.y,sg,pk,COL[team],au,ay,Math.min(2.6,1/cs));p.last=team;return{h,p,sg}}
 export const heartPt=t=>{const a=t*Math.PI*2;return[Math.pow(Math.sin(a),3),(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16.5]};
+/* ---------- a can with more to it: several colours one over the other, a cap of any width, a card held up ---------- */
+// (the designs of g_hearts.js; the plain heart and the tags go by jet, above). Everything in it follows from the numbers it is given, so that what is put back
+// after a reload is what was sprayed. X, Y, S in points of the sheet, ox, oy: the middle of the work, there; seed: another for each puff
+const E9=new Float32Array(512),T9=new Float32Array(4097);for(let i=0;i<512;i++)E9[i]=Math.exp(-i/100);for(let i=0;i<4097;i++)T9[i]=1-Math.exp(-i/1024);
+// droplets: most of them small, a few that carry as much as all the rest
+const D9=new Float32Array(65536);{let s=1874;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};let m=0;for(let i=0;i<65536;i++){const g=Math.sqrt(-2*Math.log(1-r()*.9999))*Math.cos(6.2832*r());m+=D9[i]=Math.min(5,Math.exp(g*.75-.28))}for(let i=0;i<65536;i++)D9[i]*=65536/m}
+const hash9=k=>{k=Math.imul(k^k>>>15,0x2c1b3c6d);k=Math.imul(k^k>>>12,0x297a2d39);return(k^k>>>15)>>>0};
+export const FILM=1.9;const NN=N;
+// a wee sheet of n by n points that is on no wall: for the pictures on the card
+export class Wee{constructor(n){this.n=n;this.cov=new Float32Array(n*n);this.film=new Float32Array(n*n);this.wet=new Float32Array(n*n);this.col=new Float32Array(n*n*3)}mark(){}fleck(){}}
+// c: the colour, with .hide: how well it covers (1 a dark one) and .pull: how much of what is still wet under it is dragged into it
+Patch.prototype.puff=function(X,Y,S,peak,c,seed,ox,oy,card,rough=1){const N=this.n||NN,S0=S;if(S<.95){peak*=S0/.95;S=.95}
+  const R=S*2.5,x0=Math.max(0,Math.ceil(X-R)),x1=Math.min(N-1,Math.floor(X+R)),y0=Math.max(0,Math.ceil(Y-R)),y1=Math.min(N-1,Math.floor(Y+R));if(x1<x0||y1<y0)return false;
+  const k=50/(S*S),{cov,film,wet,col}=this,hd=2.3*(c.hide||1)*1024,pl=c.pull||0,q=hash9(seed),bx=Math.round(ox),by=Math.round(oy),c0=c[0],c1=c[1],c2=c[2];let hit=false;
+  for(let j=y0;j<=y1;j++){const dy=j-Y,dd=dy*dy,nr=(q+(j-by)*7919)|0;for(let i=x0,o=j*N+x0;i<=x1;i++,o++){const dx=i-X,e=(dx*dx+dd)*k;if(e>=312)continue;let a=peak*E9[e|0];if(card){const v=card.at(i,j);if(v<.004)continue;a*=v}
+      a*=1+(D9[(nr+(i-bx)*31)&65535]-1)*Math.min(.8,.12+e*.0036)*rough;const t=T9[Math.min(4096,a*hd)|0];if(!t)continue;hit=true;const p=cov[o],n=p+(1-p)*t,s=t/n,w=pl*p,z=o*3;cov[o]=n;const f=film[o]+a;film[o]=f>FILM?Math.max(film[o],FILM):f;
+      if(w>0){const u=col[z],v=col[z+1],b=col[z+2];col[z]+=(c0+(u-c0)*w-u)*s;col[z+1]+=(c1+(v-c1)*w-v)*s;col[z+2]+=(c2+(b-c2)*w-b)*s}else{col[z]+=(c0-col[z])*s;col[z+1]+=(c1-col[z+1])*s;col[z+2]+=(c2-col[z+2])*s}
+      if(a>.02)wet[o]=Math.min(1,wet[o]+a*1.4)}}
+  if(hit)this.mark(x0-1,y0-1,x1+1,y1+1);return hit};
+Wee.prototype.puff=Patch.prototype.puff;
+// one droplet of it, r points across
+Patch.prototype.fleck=function(X,Y,r,a,c){this.drop(X,Y,r,a*(c.hide||1),c)};
 // quick heart: twice round the outline, then side to side. The path is set in by the width of the spray, so the paint's own edge makes the shape.
 const EDGE=Array.from({length:300},(_,i)=>heartPt(i/300));
 const inside=(x,y)=>{let c=false;for(let i=0,j=299;i<300;j=i++){const[a,b]=EDGE[i],[p,q]=EDGE[j];if((b>y)!==(q>y)&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
@@ -157,8 +193,10 @@ let air,ai=0,fly=0;const AN=900,ap=new Float32Array(AN*3),av=new Float32Array(AN
 export function initAir(sc){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ap,3));g.setAttribute('sz',new THREE.BufferAttribute(as,1));g.setAttribute('life',new THREE.BufferAttribute(al,1));
   air=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{h:{value:700},lit:{value:1},ink:{value:new THREE.Vector3(.16,.012,.03)}},vertexShader:'attribute float sz,life;uniform float h;varying float a;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float s=sz*h/-p.z;gl_PointSize=life>0.?clamp(s,1.2,160.):0.;a=life*min(1.,.0045/sz)*smoothstep(.12,.5,-p.z);}',fragmentShader:'varying float a;uniform float lit;uniform vec3 ink;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q)*4.;if(d>1.)discard;gl_FragColor=vec4(ink*lit,a*(1.-d)*(1.-d));}'}));air.frustumCulled=false;air.renderOrder=9;sc.add(air)}
 // what hangs in the air is the colour of what is in the can
-let inkOf=COL.hearts;const HOME=inkOf;
-export function emit(from,dir,dist,cap,n){if(n>0)fly=1;if(air&&inkOf!==COL.hearts){inkOf=COL.hearts;const v=air.material.uniforms.ink.value;if(inkOf===HOME)v.set(.16,.012,.03);else v.set(...inkOf.map(q=>Math.pow(q/255,2.2)*1.15))}const C=CAPS[cap];for(let i=0;i<n;i++){const j=ai++%AN,sp=7+Math.random()*4,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.3*(C.b*1.4+.012);ap[j*3]=from.x;ap[j*3+1]=from.y;ap[j*3+2]=from.z;av[j*3]=(dir.x+g())*sp;av[j*3+1]=(dir.y+g())*sp;av[j*3+2]=(dir.z+g())*sp;aw[j]=dist/sp*(.8+Math.random()*.25);al[j]=.55+Math.random()*.4;as[j]=.0035+Math.random()*.004}}
+let inkOf=COL.hearts,inkIs=null;const HOME=inkOf;
+// another colour in the can for a while, or null: what it was filled with
+export const ink=c=>{inkIs=c};
+export function emit(from,dir,dist,cap,n){if(n>0)fly=1;if(air&&inkOf!==(inkIs||COL.hearts)){inkOf=inkIs||COL.hearts;const v=air.material.uniforms.ink.value;if(inkOf===HOME)v.set(.16,.012,.03);else v.set(...inkOf.map(q=>Math.pow(q/255,2.2)*1.15))}const C=CAPS[cap];for(let i=0;i<n;i++){const j=ai++%AN,sp=7+Math.random()*4,g=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.3*(C.b*1.4+.012);ap[j*3]=from.x;ap[j*3+1]=from.y;ap[j*3+2]=from.z;av[j*3]=(dir.x+g())*sp;av[j*3+1]=(dir.y+g())*sp;av[j*3+2]=(dir.z+g())*sp;aw[j]=dist/sp*(.8+Math.random()*.25);al[j]=.55+Math.random()*.4;as[j]=.0035+Math.random()*.004}}
 // nothing in the air: nothing to work out, nothing to send
 export function tickAir(dt,h){if(!air)return;air.visible=!!fly;if(!fly)return;air.material.uniforms.h.value=h;fly=0;for(let j=0;j<AN;j++){if(al[j]<=0)continue;fly=1;const o=j*3;if(aw[j]>0){aw[j]-=dt;if(aw[j]<=0){if(Math.random()>.2){al[j]=0;continue}av[o]=av[o]*-.035+(Math.random()-.5)*.35;av[o+1]=(Math.random()-.4)*.25;av[o+2]=av[o+2]*-.035+(Math.random()-.5)*.35;al[j]=.35;as[j]=.03+Math.random()*.05}}else{const k=Math.exp(-dt*1.6);av[o]=av[o]*k+.22*dt;av[o+1]=av[o+1]*k-.05*dt;av[o+2]=av[o+2]*k+.1*dt;al[j]-=dt*.24;as[j]+=dt*.075}ap[o]+=av[o]*dt;ap[o+1]+=av[o+1]*dt;ap[o+2]+=av[o+2]*dt}
   for(const k of['position','sz','life'])air.geometry.attributes[k].needsUpdate=true}
