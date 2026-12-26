@@ -1,0 +1,60 @@
+modules in                 t 0.8 footprint 108 peak 108 heap 26
+S modules                     775 ms  now   108 peak   108
+S district file read         1437 ms  now   215 peak   260
+S castle file, cut            370 ms  now   226 peak   260
+S rasters                      93 ms  now   231 peak   260
+S ground heights               89 ms  now   240 peak   260
+S floor map                   203 ms  now   236 peak   260
+S paints                        3 ms  now   237 peak   260
+S plans                        72 ms  now   231 peak   260
+S ground                      137 ms  now   237 peak   260
+S huts, shops ranked            8 ms  now   237 peak   260
+S houses                      197 ms  now   253 peak   260
+S stadium, castle              10 ms  now   254 peak   260
+S railway                       1 ms  now   254 peak   260
+S hill                          1 ms  now   254 peak   260
+S civic                       977 ms  now   225 peak   265
+S wall pictures                 1 ms  now   225 peak   265
+S sign sheet                    0 ms  now   225 peak   265
+S cars                         14 ms  now   225 peak   265
+S railings, walls              46 ms  now   229 peak   265
+S blades                        3 ms  now   233 peak   265
+S furniture                   409 ms  now   245 peak   265
+S tram                         28 ms  now   245 peak   265
+S detail                      115 ms  now   259 peak   265
+S feet                         11 ms  now   259 peak   265
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values. [object Object]
+S pieces turned, packed       847 ms  now   249 peak   265
+S far city                      0 ms  now   249 peak   265
+S props, trees                 12 ms  now   249 peak   265
+S unseen                       29 ms  now   254 peak   265
+S occluder                     61 ms  now   252 peak   265
+S rest packed                  28 ms  now   253 peak   265
+built and packed           t 6.0 footprint 253 peak 265 heap 124
+SHEET 2560 1056 108
+pack ms 507 lap undefined corners 952175 pieces 127 unseen 0,0 tris 194225
+shapes 389 bytes in arrays MB 32
+     11.8 MB    49 shapes   549288 corners    98 buffers index 3.0 P civic1wall#p
+      6.7 MB    42 shapes   303015 corners    84 buffers index 1.8 P wall#p
+      1.8 MB    20 shapes    69216 corners    80 buffers index 0.0 - I leafy
+      1.2 MB    19 shapes    53092 corners    38 buffers index 0.3 P paint#p
+      1.0 MB    16 shapes    24504 corners    80 buffers index 0.1 - glass Standard
+      0.8 MB    12 shapes    26172 corners    36 buffers index 0.0 - I bark
+      0.6 MB    11 shapes    27856 corners    22 buffers index 0.2 P line#p
+      0.6 MB     4 shapes    14256 corners    20 buffers index 0.1 - setts Standard
+      0.6 MB     4 shapes    13464 corners    20 buffers index 0.1 - sootdcope Standard
+      0.5 MB    15 shapes    15476 corners    74 buffers index 0.1 - kit Standard
+      0.5 MB     4 shapes    13192 corners    20 buffers index 0.1 - pave Standard
+      0.5 MB     4 shapes    16413 corners    16 buffers index 0.1 - I card
+      0.4 MB     4 shapes    15381 corners    16 buffers index 0.1 - I carc
+      0.4 MB     4 shapes    15487 corners    16 buffers index 0.1 - I carf
+      0.4 MB     4 shapes    15011 corners    16 buffers index 0.1 - I cara
+      0.4 MB     4 shapes    15007 corners    16 buffers index 0.1 - I carb
+      0.4 MB     6 shapes    18924 corners    12 buffers index 0.1 P kerb#p
+      0.4 MB    14 shapes    13844 corners    56 buffers index 0.1 - I prop
+      0.2 MB    21 shapes     5516 corners   105 buffers index 0.0 - litter Standard
+buffers 1469
+after a full sweep         t 6.0 footprint 254 peak 265 heap 82
+again                      t 6.1 footprint 254 peak 265 heap 82

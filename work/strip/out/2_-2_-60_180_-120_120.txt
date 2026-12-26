@@ -1,0 +1,47 @@
+modules in                 t 0.6 footprint 108 peak 108 heap 26
+S modules                     555 ms  now   109 peak   109
+S district file read          951 ms  now   234 peak   235
+S castle file, cut            344 ms  now   224 peak   235
+S rasters                     105 ms  now   231 peak   235
+S ground heights               79 ms  now   232 peak   235
+S floor map                   213 ms  now   226 peak   235
+S paints                        4 ms  now   226 peak   235
+S plans                        87 ms  now   226 peak   235
+S ground                      113 ms  now   233 peak   235
+S huts, shops ranked           10 ms  now   234 peak   235
+S houses                      103 ms  now   242 peak   242
+S stadium, castle               7 ms  now   243 peak   243
+S railway                      24 ms  now   247 peak   247
+S hill                          1 ms  now   247 peak   247
+S civic                       587 ms  now   242 peak   259
+S wall pictures                 0 ms  now   242 peak   259
+S sign sheet                    0 ms  now   242 peak   259
+S cars                          8 ms  now   242 peak   259
+S railings, walls              17 ms  now   243 peak   259
+S blades                        2 ms  now   243 peak   259
+S furniture                   192 ms  now   257 peak   259
+S tram                         26 ms  now   258 peak   259
+S detail                       93 ms  now   268 peak   268
+S feet                          5 ms  now   268 peak   268
+S pieces turned, packed       102 ms  now   241 peak   269
+S far city                      0 ms  now   241 peak   269
+S props, trees                  5 ms  now   242 peak   269
+S unseen                        1 ms  now   242 peak   269
+S occluder                     18 ms  now   242 peak   269
+S rest packed                   5 ms  now   242 peak   269
+built and packed           t 3.7 footprint 242 peak 269 heap 99
+SHEET 2560 720 71
+pack ms 166 lap undefined corners 358295 pieces 59 unseen 0,0 tris 73279
+shapes 304 bytes in arrays MB 16
+      5.6 MB    16 shapes   253975 corners    32 buffers index 1.5 P civic1wall#p
+      2.1 MB    27 shapes    78936 corners   108 buffers index 0.0 - I leafy
+      1.7 MB    28 shapes    78836 corners    56 buffers index 0.5 P wall#p
+      0.9 MB    14 shapes    29016 corners    42 buffers index 0.0 - I bark
+      0.8 MB    13 shapes    24059 corners    68 buffers index 0.1 - kit Standard
+      0.6 MB    15 shapes    25484 corners    30 buffers index 0.2 P paint#p
+      0.4 MB     6 shapes    10648 corners    30 buffers index 0.1 - kerb Standard
+      0.4 MB     4 shapes    10451 corners    20 buffers index 0.0 - pave Standard
+      0.2 MB    25 shapes     5176 corners   125 buffers index 0.0 - litter Standard
+buffers 1266
+after a full sweep         t 3.7 footprint 242 peak 269 heap 67
+again                      t 3.7 footprint 242 peak 269 heap 67

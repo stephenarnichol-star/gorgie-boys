@@ -1,0 +1,21 @@
+settled 1314MB arrays 138 gfx 632 malloc 443 peak so far 1464MB
+walking, nothing else {'secs': 6, 'fps': 28.3, 'p95': 36, 'p99': 41, 'worst': 429, 'over50': 1} 1291MB arrays 134 gfx 610 malloc 444
+BLOCK 1_0 -425,-198,-112,112
+    {"step": "ready to build", "t": 494}
+    {"step": "built", "corners": 289584, "pieces": 48, "t": 1535}
+    {"got": 2151, "mb": 17, "meshes": 977, "kinds": {"many of one": [740, 6258938], "other": [189, 3858326], "packed": [48, 15632484]}, "steps": [["modules read", 268], ["car measures", 226], ["rasters", 65], ["floor map", 75], ["plans", 69], ["ground", 103], ["houses", 118], ["furniture", 169], ["detail", 72], ["pieces turned, packed", 230]], "t": 1536, "wall": 1576}
+    highest seen 1550 MB [1304, 1313, 1358, 1419, 1433, 1486, 1534, 1546, 1550]
+    pictures while it worked {'secs': 1.6, 'fps': 29.8, 'p95': 36, 'p99': 38, 'worst': 38, 'over50': 0}
+    to the chip: {'n': 2151, 'pictures': 11, 'worst': 2} pictures meanwhile {'secs': 0.4, 'fps': 31.3, 'p95': 47, 'p99': 47, 'worst': 47, 'over50': 0} 1479MB arrays 153 gfx 689 malloc 534
+    four seconds after {'secs': 4.5, 'fps': 30.1, 'p95': 36, 'p99': 39, 'worst': 47, 'over50': 0} 1306MB arrays 129 gfx 628 malloc 445
+    arrays let go 1310MB arrays 129 gfx 628 malloc 449 peak of all 1561MB
+BLOCK castle 258,485,-112,112
+    {"step": "ready to build", "t": 477}
+    {"step": "built", "corners": 986296, "pieces": 148, "t": 2458}
+    {"got": 1703, "mb": 30.7, "meshes": 561, "kinds": {"packed": [148, 52448376], "other": [189, 5392378], "many of one": [224, 3944770]}, "steps": [["modules read", 272], ["car measures", 205], ["castle file, cut", 55], ["rasters", 63], ["floor map", 74], ["plans", 74], ["ground", 120], ["houses", 186], ["civic", 813], ["furniture", 153], ["detail", 75], ["pieces turned, packed", 233]], "t": 2459, "wall": 2472}
+    highest seen 1675 MB [1325, 1337, 1403, 1416, 1438, 1486, 1544, 1586, 1592, 1621, 1629, 1675, 1648, 1623]
+    pictures while it worked {'secs': 2.5, 'fps': 29.5, 'p95': 41, 'p99': 113, 'worst': 113, 'over50': 1}
+    to the chip: {'n': 1703, 'pictures': 20, 'worst': 4} pictures meanwhile {'secs': 0.7, 'fps': 30.5, 'p95': 35, 'p99': 35, 'worst': 35, 'over50': 0} 1434MB arrays 135 gfx 730 malloc 465
+    four seconds after {'secs': 4.8, 'fps': 30.1, 'p95': 35, 'p99': 37, 'worst': 68, 'over50': 1} 1340MB arrays 129 gfx 661 malloc 446
+    arrays let go 1364MB arrays 129 gfx 684 malloc 448 peak of all 1690MB
+at [-94.63675964479518, 133.1783382889239] []

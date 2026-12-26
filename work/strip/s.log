@@ -1,0 +1,4 @@
+- 1303MB arrays 148 gfx 612 malloc 440 peak 1445MB
+[{'- heap': [1548, 0, 991691], '- inst': [6443, 3.711872000000318, 0], '- packed': [1912, 0, 4459732]}, {'geometries': 3679, 'textures': 302}, [], 163]
+&ahead=0 1367MB arrays 141 gfx 644 malloc 483 peak 1488MB
+[{'- heap': [80, 0, 135987], 'rim heap': [908, 0, 441125], 'core heap': [908, 0, 406248], 'core inst': [5193, 3.036288000000243, 0], '- inst': [94, 0.02041600000000002, 0], 'rim inst': [1472, 0.6533759999999972, 0], 'rim packed': [2304, 0, 2013596], 'core packed': [921, 0, 2478936]}, {'geometries': 5355, 'textures': 302}, [['pot', 367], ['kit', 192], ['bin', 162], ['std', 149], ['leafy/m/leaves.webp', 118], ['onBeforeCompil', 99], ['kerbavement_c.webp', 76], ['gully', 52], ['stdmanhole_c.webp', 46], ['buzz', 44], ['plant/p_weed_c.webp', 33], ['plant_sorrel_c.webp', 17], ['plant/p_fern_c.webp', 17], ['stdm/p_bag_c.webp', 12]], 166]

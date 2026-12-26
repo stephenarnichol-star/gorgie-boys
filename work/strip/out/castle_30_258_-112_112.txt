@@ -1,0 +1,63 @@
+modules in                 t 0.5 footprint 111 peak 111 heap 26
+S modules                     474 ms  now   111 peak   111
+S district file read          855 ms  now   290 peak   293
+S castle file, cut            252 ms  now   285 peak   301
+S rasters                      65 ms  now   270 peak   301
+S ground heights               77 ms  now   270 peak   301
+S floor map                   159 ms  now   246 peak   301
+S paints                        3 ms  now   246 peak   301
+S plans                        56 ms  now   246 peak   301
+S ground                      107 ms  now   247 peak   301
+S huts, shops ranked            8 ms  now   249 peak   301
+S houses                      141 ms  now   267 peak   301
+S stadium, castle               5 ms  now   267 peak   301
+S railway                       1 ms  now   267 peak   301
+S hill                          1 ms  now   267 peak   301
+S civic                       936 ms  now   243 peak   301
+S wall pictures                 0 ms  now   243 peak   301
+S sign sheet                    0 ms  now   243 peak   301
+S cars                         15 ms  now   243 peak   301
+S railings, walls              52 ms  now   268 peak   301
+S blades                        3 ms  now   269 peak   301
+S furniture                   224 ms  now   281 peak   301
+S tram                         27 ms  now   281 peak   301
+S detail                       76 ms  now   282 peak   301
+S feet                          5 ms  now   282 peak   301
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values. [object Object]
+S pieces turned, packed       221 ms  now   276 peak   301
+S far city                      0 ms  now   276 peak   301
+S props, trees                  4 ms  now   277 peak   301
+S unseen                        0 ms  now   277 peak   301
+S occluder                     19 ms  now   282 peak   301
+S rest packed                   5 ms  now   274 peak   301
+built and packed           t 3.8 footprint 274 peak 301 heap 110
+SHEET 2560 768 76
+pack ms 294 lap undefined corners 739821 pieces 99 unseen 0,0 tris 140455
+shapes 339 bytes in arrays MB 26
+      9.9 MB    40 shapes   459554 corners    80 buffers index 2.5 P civic1wall#p
+      4.6 MB    27 shapes   207023 corners    54 buffers index 1.2 P wall#p
+      1.9 MB    26 shapes    72048 corners   104 buffers index 0.0 - I leafy
+      0.8 MB    12 shapes    26172 corners    36 buffers index 0.0 - I bark
+      0.8 MB    13 shapes    34336 corners    26 buffers index 0.2 P paint#p
+      0.7 MB    10 shapes    16708 corners    50 buffers index 0.1 - glass Standard
+      0.5 MB    14 shapes    23532 corners    28 buffers index 0.1 P line#p
+      0.5 MB     4 shapes    11228 corners    20 buffers index 0.1 - sootdcope Standard
+      0.5 MB     4 shapes    16413 corners    16 buffers index 0.1 - I card
+      0.4 MB     4 shapes    15381 corners    16 buffers index 0.1 - I carc
+      0.4 MB     4 shapes    15487 corners    16 buffers index 0.1 - I carf
+      0.4 MB     4 shapes    10896 corners    20 buffers index 0.0 - setts Standard
+      0.4 MB     4 shapes    15011 corners    16 buffers index 0.1 - I cara
+      0.4 MB     4 shapes    15007 corners    16 buffers index 0.1 - I carb
+      0.4 MB     4 shapes    10659 corners    20 buffers index 0.0 - pave Standard
+      0.4 MB    14 shapes    13844 corners    56 buffers index 0.1 - I prop
+buffers 1297
+after a full sweep         t 3.8 footprint 284 peak 301 heap 77
+again                      t 3.8 footprint 284 peak 301 heap 77

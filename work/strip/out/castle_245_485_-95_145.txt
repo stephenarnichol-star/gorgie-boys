@@ -1,0 +1,56 @@
+modules in                 t 1.1 footprint 88 peak 105 heap 27
+S modules                    1056 ms  now    87 peak   105
+S district file read         1069 ms  now   265 peak   280
+S castle file, cut            305 ms  now   212 peak   280
+S rasters                     121 ms  now   233 peak   280
+S ground heights               91 ms  now   227 peak   280
+S floor map                   182 ms  now   226 peak   280
+S paints                        3 ms  now   226 peak   280
+S plans                        80 ms  now   230 peak   280
+S ground                      181 ms  now   236 peak   280
+S huts, shops ranked           18 ms  now   236 peak   280
+S houses                      352 ms  now   249 peak   280
+S stadium, castle               7 ms  now   250 peak   280
+S railway                       1 ms  now   250 peak   280
+S hill                          1 ms  now   250 peak   280
+S civic                      1303 ms  now   270 peak   280
+S wall pictures                 0 ms  now   270 peak   280
+S sign sheet                    0 ms  now   270 peak   280
+S cars                         18 ms  now   272 peak   280
+S railings, walls              55 ms  now   278 peak   280
+S blades                        3 ms  now   279 peak   280
+S furniture                   279 ms  now   299 peak   299
+S tram                         28 ms  now   299 peak   299
+S detail                      122 ms  now   295 peak   301
+S feet                          7 ms  now   295 peak   301
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingSphere(): Computed radius is NaN. The "position" attribute is likely to have NaN values. [object Object]
+ERR THREE.BufferGeometry.computeBoundingBox(): Computed min/max have NaN values. The "position" attribute is likely to have NaN values. [object Object]
+S pieces turned, packed       359 ms  now   298 peak   301
+S far city                      0 ms  now   298 peak   301
+S props, trees                  7 ms  now   298 peak   301
+S unseen                        1 ms  now   298 peak   301
+S occluder                     25 ms  now   300 peak   301
+S rest packed                   9 ms  now   300 peak   301
+built and packed           t 5.7 footprint 300 peak 301 heap 106
+SHEET 2560 864 88
+pack ms 462 lap undefined corners 1093665 pieces 162 unseen 0,0 tris 208588
+shapes 403 bytes in arrays MB 32
+     13.6 MB    56 shapes   653132 corners   112 buffers index 3.1 P civic1wall#p
+      6.9 MB    49 shapes   316588 corners    98 buffers index 1.9 P wall#p
+      1.1 MB    15 shapes    27160 corners    75 buffers index 0.2 - glass Standard
+      1.0 MB    24 shapes    45316 corners    48 buffers index 0.3 P paint#p
+      1.0 MB    14 shapes    27408 corners    70 buffers index 0.1 - kit Standard
+      0.5 MB     6 shapes    13705 corners    30 buffers index 0.1 - wet Standard
+      0.5 MB     6 shapes    23388 corners    12 buffers index 0.1 P line#p
+      0.5 MB     4 shapes    12654 corners    20 buffers index 0.1 - pave Standard
+      0.5 MB     6 shapes    21964 corners    12 buffers index 0.1 P kerb#p
+      0.5 MB     4 shapes    16413 corners    16 buffers index 0.1 - I card
+      0.4 MB     4 shapes    15381 corners    16 buffers index 0.1 - I carc
+      0.4 MB     4 shapes    15487 corners    16 buffers index 0.1 - I carf
+      0.4 MB     4 shapes    15011 corners    16 buffers index 0.1 - I cara
+      0.4 MB     4 shapes    15007 corners    16 buffers index 0.1 - I carb
+      0.4 MB     6 shapes    16308 corners    24 buffers index 0.0 - I leafy
+buffers 1468
+after a full sweep         t 5.7 footprint 298 peak 301 heap 85
+again                      t 5.7 footprint 298 peak 301 heap 85

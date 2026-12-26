@@ -1,0 +1,27 @@
+settled 1323MB arrays 145 gfx 634 malloc 441 peak so far 1567MB
+walking, nothing else {'secs': 6, 'fps': 30, 'p95': 36, 'p99': 44, 'worst': 77, 'over50': 1} 1287MB arrays 133 gfx 613 malloc 438
+BLOCK 1_0 -425,-198,-112,112
+    {"step": "ready to build", "t": 607}
+    {"step": "built", "corners": 289584, "pieces": 48, "t": 1983}
+    {"got": 2151, "mb": 17, "meshes": 977, "kinds": {"many of one": [740, 6258938], "other": [189, 3858326], "packed": [48, 15632484]}, "steps": [["modules read", 323], ["car measures", 284], ["castle file, cut", 42], ["rasters", 89], ["floor map", 87], ["plans", 85], ["ground", 116], ["houses", 157], ["railings, walls", 54], ["furniture", 258], ["detail", 88], ["pieces turned, packed", 314]], "t": 1986, "wall": 2015}
+    highest seen 1518 MB [1296, 1301, 1324, 1388, 1398, 1449, 1494, 1512, 1518]
+    pictures while it worked {'secs': 2, 'fps': 29.8, 'p95': 39, 'p99': 42, 'worst': 42, 'over50': 0}
+    four seconds after {'secs': 4, 'fps': 30, 'p95': 35, 'p99': 36, 'worst': 37, 'over50': 0} 1305MB arrays 145 gfx 613 malloc 444
+    arrays let go 1313MB arrays 145 gfx 613 malloc 451 peak of all 1567MB
+BLOCK 1_0 -198,30,-112,112
+    {"step": "ready to build", "t": 464}
+    {"step": "built", "corners": 427007, "pieces": 67, "t": 1499}
+    {"got": 1926, "mb": 19, "meshes": 743, "kinds": {"many of one": [466, 4658610], "other": [210, 4427696], "packed": [67, 23051244]}, "steps": [["modules read", 252], ["car measures", 212], ["rasters", 57], ["floor map", 75], ["plans", 68], ["ground", 79], ["houses", 150], ["furniture", 144], ["detail", 65], ["pieces turned, packed", 273]], "t": 1500, "wall": 1516}
+    highest seen 1487 MB [1313, 1318, 1357, 1370, 1413, 1469, 1480, 1487, 1475]
+    pictures while it worked {'secs': 1.5, 'fps': 30.3, 'p95': 35, 'p99': 41, 'worst': 41, 'over50': 0}
+    four seconds after {'secs': 4, 'fps': 30, 'p95': 36, 'p99': 36, 'worst': 37, 'over50': 0} 1342MB arrays 165 gfx 624 malloc 449
+    arrays let go 1344MB arrays 165 gfx 626 malloc 449 peak of all 1567MB
+BLOCK castle 258,485,-112,112
+    {"step": "ready to build", "t": 462}
+    {"step": "built", "corners": 986296, "pieces": 148, "t": 2530}
+    {"got": 1703, "mb": 30.7, "meshes": 561, "kinds": {"packed": [148, 52448376], "other": [189, 5392378], "many of one": [224, 3944770]}, "steps": [["modules read", 250], ["car measures", 212], ["castle file, cut", 47], ["rasters", 68], ["floor map", 85], ["plans", 73], ["ground", 116], ["houses", 188], ["civic", 896], ["furniture", 158], ["detail", 80], ["pieces turned, packed", 212]], "t": 2532, "wall": 2543}
+    highest seen 1612 MB [1354, 1360, 1425, 1453, 1454, 1458, 1501, 1582, 1605, 1612, 1612, 1604, 1561, 1518]
+    pictures while it worked {'secs': 2.5, 'fps': 28.3, 'p95': 36, 'p99': 193, 'worst': 193, 'over50': 1}
+    four seconds after {'secs': 4, 'fps': 29.9, 'p95': 35, 'p99': 36, 'worst': 37, 'over50': 0} 1248MB arrays 158 gfx 626 malloc 403
+    arrays let go 1249MB arrays 158 gfx 626 malloc 404 peak of all 1625MB
+at [-94.63685085679118, 133.17837462615995] []

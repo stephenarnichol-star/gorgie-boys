@@ -1,0 +1,63 @@
+modules in                 t 0.5 footprint 109 peak 109 heap 26
+S modules                     467 ms  now   109 peak   109
+S district file read          809 ms  now   225 peak   225
+S castle file, cut            290 ms  now   223 peak   235
+S rasters                     195 ms  now   242 peak   242
+S ground heights               81 ms  now   243 peak   244
+S floor map                   252 ms  now   242 peak   244
+S paints                        3 ms  now   242 peak   244
+S plans                        70 ms  now   241 peak   244
+S ground                      220 ms  now   245 peak   245
+S huts, shops ranked            8 ms  now   245 peak   245
+S houses                      492 ms  now   232 peak   252
+S stadium, castle             562 ms  now   295 peak   308
+S railway                     103 ms  now   282 peak   308
+S hill                         13 ms  now   282 peak   308
+S civic                       936 ms  now   325 peak   325
+S wall pictures                 0 ms  now   325 peak   325
+S sign sheet                    0 ms  now   325 peak   325
+S cars                         27 ms  now   326 peak   326
+S railings, walls              53 ms  now   327 peak   328
+S blades                        3 ms  now   327 peak   328
+S furniture                   404 ms  now   393 peak   396
+S tram                         23 ms  now   395 peak   396
+S detail                      190 ms  now   404 peak   417
+S feet                          7 ms  now   405 peak   417
+S pieces turned, packed       496 ms  now   381 peak   417
+S far city                      0 ms  now   381 peak   417
+S props, trees                  7 ms  now   381 peak   417
+S unseen                        1 ms  now   381 peak   417
+S occluder                     47 ms  now   381 peak   417
+S rest packed                   6 ms  now   381 peak   417
+built and packed           t 5.8 footprint 381 peak 417 heap 280
+SHEET 2560 576 57
+pack ms 392 lap undefined corners 1207201 pieces 303 unseen 0,0 tris 363043
+shapes 811 bytes in arrays MB 46
+      9.9 MB    60 shapes   442780 corners   120 buffers index 2.8 P civic1wall#p
+      9.6 MB    83 shapes   438522 corners   166 buffers index 2.6 P wall#p
+      4.6 MB    36 shapes   129085 corners   186 buffers index 0.6 - kit Standard
+      2.9 MB    29 shapes    84100 corners    86 buffers index 0.9 - castle Standard
+      2.1 MB    29 shapes    79404 corners   116 buffers index 0.0 - I leafy
+      1.6 MB    25 shapes    72430 corners    50 buffers index 0.4 P sootd#p
+      1.6 MB    21 shapes    37428 corners   105 buffers index 0.2 - glass Standard
+      1.3 MB    18 shapes    58492 corners    36 buffers index 0.3 P kerb#p
+      1.3 MB    22 shapes    58645 corners    44 buffers index 0.3 P line#p
+      0.9 MB    14 shapes    29016 corners    42 buffers index 0.0 - I bark
+      0.9 MB    68 shapes    21620 corners   340 buffers index 0.1 - litter Standard
+      0.8 MB    17 shapes    35172 corners    34 buffers index 0.2 P sootdcope#p
+      0.7 MB    12 shapes    36600 corners    24 buffers index 0.1 P wet#p
+      0.6 MB    11 shapes    14460 corners    55 buffers index 0.1 - yard Standard
+      0.5 MB    18 shapes    13228 corners    90 buffers index 0.1 - s=>{s.uniforms.sootMap=U.s Basic
+      0.5 MB    44 shapes    23979 corners    88 buffers index 0.1 P paint#p
+      0.5 MB    12 shapes    24174 corners    24 buffers index 0.1 P pave#p
+      0.5 MB     4 shapes    16413 corners    16 buffers index 0.1 - I card
+      0.4 MB     4 shapes    15381 corners    16 buffers index 0.1 - I carc
+      0.4 MB     4 shapes    15487 corners    16 buffers index 0.1 - I carf
+      0.4 MB     4 shapes    15011 corners    16 buffers index 0.1 - I cara
+      0.4 MB     4 shapes    15007 corners    16 buffers index 0.1 - I carb
+      0.1 MB    35 shapes     1928 corners   175 buffers index 0.0 - cover Standard
+      0.0 MB    22 shapes      588 corners   110 buffers index 0.0 - dmg Standard
+      0.0 MB    21 shapes      296 corners   105 buffers index 0.0 - patch Standard
+buffers 2981
+after a full sweep         t 5.8 footprint 382 peak 417 heap 117
+again                      t 5.8 footprint 382 peak 417 heap 117
