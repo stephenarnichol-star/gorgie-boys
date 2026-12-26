@@ -1,5 +1,5 @@
 // Everything that stands in front of the buildings.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress} from './render.js';
 import {W,H,cell,rng,inst,mb,MAT as M} from './world.js';

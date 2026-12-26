@@ -1,7 +1,7 @@
 // Side jobs with your mates: a mate cornered, the scarf seller, and wet paint.
 // mate (event): Wee Gav has his back to a wall two streets off. escort (stand): walk the scarf seller to the ground with his scarves still on the pole.
 // tagger (event): a crew is half way through a word on a wall. The bar is the word: when it is full, they have finished it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as SD from './side.js';
 import {PL,X,fans,folk,cl} from './state.js';
 import {W,cell,footY,rayWall,pushOut} from './world.js';

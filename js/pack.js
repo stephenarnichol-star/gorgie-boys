@@ -1,7 +1,7 @@
 // The chip reads every corner of every wall afresh each picture, and what it waits for is the reading: 36 bytes a corner cost two and a half
 // times what 16 do. So once the town stands, its still pieces are repacked: place in three steps of a few millimetres, the way it faces in two
 // bytes, colour in three, stone and soot in the bits left over. The programs unpack them again and notice nothing.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {SCALE} from './stone.js';
 import {PACKED,letgo,cut} from './bricks.js';
 const G2=1/65536;

@@ -1,7 +1,7 @@
 // Smooth edges and fine detail out of many pictures in a row. The street is drawn with one sample a point, and every time the whole
 // view is nudged by part of a point. Each new picture is added to the ones before it, after working out where every spot was a moment ago.
 // So the picture can also be drawn smaller than the screen and still come out sharp.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 const HAND='.02',MOST=26,hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r},OFF=Array.from({length:32},(_,i)=>[hal(i+1,2)-.5,hal(i+1,3)-.5]);
 // how many of the pictures before this one a spot may lean on: standing still, at a run, and on something that moves by itself
 const LEAN=[15,5,3.5];

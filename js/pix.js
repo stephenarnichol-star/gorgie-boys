@@ -1,5 +1,5 @@
 // Every picture once, in the size this machine can use. Unpacked away from the main thread, handed to the graphics chip, then let go.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 const Q=new URLSearchParams(location.search);
 // the light build: phones and tablets, or anything that asks for it
 export const LITE=Q.has('lite')||!Q.has('full')&&!!(window.LD&&(LD.phone||LD.lite));

@@ -1,6 +1,6 @@
 // St Giles' from the outside: the west front with its great window over the carved porch, aisles and chapels between stepped buttresses, crocketed
 // pinnacles along every parapet. The plan is the map's, the heights are the laser survey's, the parts are drawn from photographs.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {H,MAT,addSeg,rng} from './world.js';
 import {kit,Q as Q_,T3 as T3_,face,floor,box,ST,lin,spin,prism} from './masonry.js';
 import {dress} from './render.js';

@@ -1,7 +1,7 @@
 // Parked cars: "Generic passenger car pack" by Comrade1280 (CC BY 4.0), resprayed in everyday colours. One draw call per model per block.
 import {inBlock,BLOCK} from './strip.js';
 import {pic,pack,shape} from './pix.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,AXES,cabin,shineU} from './shine.js';
 import {W,rng,cell,H} from './world.js';

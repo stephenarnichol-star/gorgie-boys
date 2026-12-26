@@ -13,7 +13,7 @@ import {heart} from './heart.js';
 import {cathedral} from './cathedral.js';
 import {ST} from './masonry.js';
 import {planRail,railBridges,shadeRail,track} from './railway.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {cutTo,ownGround,inBlock,VOID,BLOCK,st as MINE} from './strip.js';
 import {signSheet,rank,sameWords} from './shops.js';
 import {plan,wall,DOORS,front2,row,suit,aerial} from './facade.js';

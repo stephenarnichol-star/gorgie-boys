@@ -1,5 +1,5 @@
 // The jobs themselves: what you have to do, what gets in the way, and how you know it is done.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,keys,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,H,cell,footY,near,pushOut,rayWall,inside} from './world.js';
 import {T as TILE} from './tile.js';

@@ -2,7 +2,7 @@
 // corner, and the reading is what costs. So the faces of a piece are put in order: by the quarter of the compass they look to, and within a
 // quarter from those that come into sight first to those that come last. The order is written down twice, once from each end, so that whatever
 // can be seen from any one place always lies in one run, and one run is still one call. Nothing that could be seen is left out.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PACKED} from './bricks.js';
 const EPS=.03,LOW=2.4;
 export const turned={n:0,ms:0,off:0};

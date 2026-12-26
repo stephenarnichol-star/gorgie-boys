@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {makeRenderer,sky,makeCSM,Finish,SUN,U} from './render.js';
 import {build,W,H,footY,lod} from './world.js';
 import {loadPeople,cullPeople} from './people.js';

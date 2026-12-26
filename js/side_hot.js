@@ -4,7 +4,7 @@
 // pie: a pie and a hot cup to a pal in a queue before kick-off. The bar is what is left in the cup; speed, sharp turns and passers-by spill it,
 //   and half way there a crowd of your own comes the other way, not looking: round them, or stand still till they are by.
 // What you carry is really there: on your left hand in first person, on your body's hand from outside and in the film shots, on the bars on a bike.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as SD from './side.js';
 import {PL,X,fans,folk,cl,turn} from './state.js';
 import {W,cell,footY} from './world.js';

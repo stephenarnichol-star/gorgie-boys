@@ -1,6 +1,6 @@
 // Hands that close on what they hold, a mobile that looks like one, and a knitted hat cut to the head that wears it.
 // Nothing here makes anything new while the game runs: the few vectors below are used over and over.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {pic} from './pix.js';
 import {gearMat} from './carry.js';

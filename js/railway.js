@@ -1,7 +1,7 @@
 // Railway bridges: girders or arches over the street, stone at either end, the tracks level across the top.
 // Gorgie Road's is the one everybody knows: green girders, a walkway on curved red brackets, red sandstone piers with carved panels.
 // The levels come from the laser survey (tools/railbridges.py).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb,addSeg,cell,rng,MAT} from './world.js';
 import {dress,LIFT} from './render.js';
 import {LITE} from './pix.js';

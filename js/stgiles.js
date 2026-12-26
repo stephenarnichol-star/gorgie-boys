@@ -1,7 +1,7 @@
 // Inside St Giles' on the High Street. Set out from the old Ordnance Survey floor plan (nave, crossing, choir, aisles, the Old Kirk aisle to the south)
 // and photographs: blue nave vault with cream ribs, bare stone choir vault, white marble table under the crossing, oak chairs, uplit capitals.
 import {DIR,load} from './pix.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,addSeg,setRoom,cell,rng} from './world.js';
 import {Person,ready} from './people.js';
 const E=[.988,-.154],F=[.154,.988],O=[410.7,-55.75],Y=86.9,LEN=61;

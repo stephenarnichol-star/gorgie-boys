@@ -1,6 +1,6 @@
 // Gorgie's own buildings, the ones people steer by: the old Tivoli picture house on Gorgie Road, the round tower of the high school beside the
 // ground, the turrets at Sinclair Place. Drawn from photographs, with heights from the open laser survey.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT,addSeg} from './world.js';
 import {kit,Q,T3,face,band,box,floor,ST,lin,spin} from './masonry.js';
 import {wc0} from './stone.js';

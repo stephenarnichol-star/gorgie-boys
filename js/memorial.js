@@ -1,5 +1,5 @@
 // The Heart of Midlothian war memorial at Haymarket, 1922: measured off photographs of the real one, battle names, plaque, clock and all.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H} from './world.js';
 import {dress} from './render.js';
 import {kit,Q,ST,turn,seg} from './masonry.js';

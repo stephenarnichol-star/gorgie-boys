@@ -1,7 +1,7 @@
 // The fitting room: your own man on the Kit page, full height and in colour, wearing what you have and trying on what you point at.
 // He is a second body of the same make, in a small scene of his own, so nothing in the street is touched, moved or redrawn. The street behind him is the picture
 // you paused on, kept as it stood on the glass, and it is put back point for point when the page closes. Works wherever you paused: in the kirk, on the bike, in a close.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {always} from './plug.js';
 import {M,refresh} from './hud.js';
 import {SV,THINGS} from './save.js';

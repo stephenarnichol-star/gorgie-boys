@@ -3,7 +3,7 @@
 // Four draws in all (the room, what is made of glass, the beer, the pint glass), two drawn sheets (1024 and 256), under 14,000 triangles; a phone gets half.
 // The room lights itself: lamps over the bar that fall off with distance, a strip under the gantry and the day through frosted windows, all summed
 // in the shader, so that no lamp is added to the game's own lights (every shader in town would have to be made again for that).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {LITE} from './pix.js';
 

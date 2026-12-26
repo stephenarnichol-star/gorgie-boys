@@ -2,7 +2,7 @@
 // West Register House, the George Street bronzes, the Mound's two temples, Calton Hill and the rest.
 // Every landmark becomes a near mesh, a mesh of small things only drawn close by, and one light mesh for the skyline that is never switched off.
 import {inBlock,BLOCK} from './strip.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT,rng,addSeg,drop,hidden,left} from './world.js';
 import {wc0} from './stone.js';
 import {dress} from './render.js';

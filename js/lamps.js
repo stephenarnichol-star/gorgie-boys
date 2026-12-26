@@ -1,7 +1,7 @@
 // Street lamps, each kind where it stands in the city: tram poles with two heads along Princes Street, twin globes on Lothian Road, black swan-necks in the New Town,
 // cast-iron lanterns on the Royal Mile and Calton Hill, plain galvanised columns everywhere else. Drawn fine close by and as a few plain boxes further off.
 import {inBlock,BLOCK} from './strip.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell} from './world.js';
 import {G,box,cyl,lathe,clear} from './kit.js';

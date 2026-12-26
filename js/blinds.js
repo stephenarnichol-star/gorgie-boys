@@ -1,7 +1,7 @@
 // What a bus says on its front, over its door and on its back: a line that really calls at the stops of the street it sets out along, and the end of that line
 // it is heading for. The lines and their stops are the real ones (data/lines.json). One small sheet holds the blinds of every bus on the road; each bus is told
 // which of them is its own, keeps it for as long as it is out, and takes the turning its line takes where the stops say which that is.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W} from './world.js';
 import {T as TILE} from './tile.js';
 const CW=336,CH=84,NX=3,NY=6,F='px "Barlow Condensed","Arial Narrow",Arial';

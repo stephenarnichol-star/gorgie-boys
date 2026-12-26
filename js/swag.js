@@ -1,6 +1,6 @@
 // Take his scarf. A rival who is put down leaves a scarf in his side's colours on the ground beside him. When the fight is done, walk up to it and it is yours.
 // Colours only: no crest, no words. One draw call for all three that can lie about at once, forty triangles each; a look round four times a second.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ticks} from './plug.js';
 import {on,rival,fighting} from './crew.js';
 import {CLUB} from './people.js';

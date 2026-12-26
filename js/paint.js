@@ -1,5 +1,5 @@
 // Spray paint simulated on the wall: droplets land, wet film builds up, runs under its own weight, then dries.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {rayWall,W} from './world.js';
 import {LITE} from './pix.js';

@@ -1,6 +1,6 @@
 // What people have with them: a rucksack, a bag on the shoulder, a carrier bag, a folded umbrella, a cup, a pint; and here and there a pram. Simple shapes of our own.
 // The small things are part of the body's own mesh and shrink to nothing on everybody who has not got one, so they cost no draw. Whoever is right beside you wears the same shape as a piece of its own.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 // colours, by number
 export const SHADE=[[.012,.012,.014],[.018,.028,.060],[.085,.088,.095],[.055,.060,.032],[.095,.016,.024],[.40,.36,.29],[.018,.075,.036],[.36,.105,.02],[.46,.46,.445],[.17,.092,.044]];

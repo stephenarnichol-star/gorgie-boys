@@ -1,5 +1,5 @@
 // Your own body: what you see in third person, the arms you see in first person, and the can in your hand.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,cl,R} from './state.js';
 import {footY,rayWall} from './world.js';
 import {Person,viewArms,ik,fist,aim,grip,CLUB} from './people.js';

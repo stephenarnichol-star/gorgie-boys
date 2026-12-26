@@ -1,5 +1,5 @@
 // The big map: the camera lifts off the street and you look down on the whole of Gorgie, live. Click to go there.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,cell} from './world.js';
 import {U} from './render.js';
 import * as S from './sound.js';

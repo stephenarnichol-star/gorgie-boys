@@ -1,7 +1,7 @@
 // Edinburgh Castle, part one: the rock, the wards and the ramparts, cut from the public laser survey (tools/castle.py).
 // Close by it is the real thing, walk-in and walled; from across town a light copy stands on the same rock. The buildings are in keep.js.
 import {inBlock,BLOCK} from './strip.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT} from './world.js';
 import {gz,T as TILE} from './tile.js';
 import {dress} from './render.js';

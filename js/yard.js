@@ -1,6 +1,6 @@
 // Back greens: garden walls, fences, hedges and the grass that stands up around your feet.
 import {T as TILE} from './tile.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress,U} from './render.js';
 import {W,H,cell,rng,mb,inst,MAT as M} from './world.js';
 import {LITE} from './pix.js';

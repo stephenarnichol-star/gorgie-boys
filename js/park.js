@@ -1,6 +1,6 @@
 // Holyrood Park's ground, from the public half-metre laser survey (tools/park3.py): one-metre heights on the summit and round every cliff,
 // laid into whichever district you are standing in, and one picture of what covers it: worn earth, gorse, bare rock. hill.js stands things on it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {gz,T as TILE} from './tile.js';
 import {pic,load,DIR} from './pix.js';
 import {ready,carve} from './crag.js';

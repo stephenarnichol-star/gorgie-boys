@@ -3,7 +3,7 @@
 // Nothing is made before the first of them. After that: one mesh of instanced cards for every spark and every puff of both (one draw), and one small
 // thing on the ground for each. Sparks are worked out by the chip from where and when they were let go; puffs are moved here, because they go round walls.
 // Everything hangs on one clock that is only wound while somebody plays: a pause holds the rockets in the air, and 30, 60 or 120 pictures a second look alike.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ticks} from './plug.js';
 import {X,PL,folk} from './state.js';
 import {SV} from './save.js';

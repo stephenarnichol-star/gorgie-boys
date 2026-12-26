@@ -1,5 +1,5 @@
 // A black cab, measured off the real thing: 4.58 m long, 1.83 m high, 2.89 m between the wheels. Front at -x like the other cars.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,AXES,cabin,shineU} from './shine.js';
 const lerp=(a,b,t)=>a+(b-a)*t,tab=(t,v)=>{if(v<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(v<=t[i][0])return lerp(t[i-1][1],t[i][1],(v-t[i-1][0])/(t[i][0]-t[i-1][0]));return t.at(-1)[1]};

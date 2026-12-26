@@ -2,7 +2,7 @@
 // in the picture, the plain box round a piece is held up against it without painting anything, and two or three pictures later the answer comes
 // back whether any of it could have been seen. Only still things can hide something, so a passing bus never leaves a hole in the street behind it.
 // Pieces of one street corner are asked after together as long as the whole corner is out of sight.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {LITE} from './pix.js';
 const CELL=44,LIM=2.6,MAX=LITE?70:150,AIR=1000;
 const set=n=>({hid:new Uint8Array(n),pend:new Uint8Array(n),at:new Float64Array(n).fill(-1e9),fr:new Int32Array(n).fill(-99),cut:new Uint8Array(n),tu:new Float64Array(n),X:new Float32Array(n*6).fill(1e9),n});

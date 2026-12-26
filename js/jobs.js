@@ -1,6 +1,6 @@
 // The story: who has something for you, what happens when you say aye, and what comes of it. The jobs themselves are in missions.js, the words in lines.js.
 import {pin,mark as pinAt} from './trips.js';import {pubs} from './pubs.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,keys,mouse,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,H,cell,footY,pushOut} from './world.js';
 import {Person,ready,need} from './people.js';

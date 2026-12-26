@@ -3,7 +3,7 @@
 import {inBlock,BLOCK} from './strip.js';
 import {numbers} from './trips.js';
 import {halts,plates,REGS,shapes as haltKit} from './halt.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,U} from './render.js';
 import {W,H,cell,rng,mb,drop} from './world.js';

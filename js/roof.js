@@ -1,6 +1,6 @@
 // Clean solids for the city's churches, schools, halls and museums. tools/roofs.py finds the planes in the laser survey, the lines
 // where they meet, the towers, spires and chimneys; this draws them: slates, ridges, stone copings on the gables, gutters, parapets.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb} from './world.js';
 import {kit,face,win,band,spin,crenel,box as block,turn,ring,Q,T3,IRON,DARK} from './masonry.js';
 import {isKirk} from './gothic.js';

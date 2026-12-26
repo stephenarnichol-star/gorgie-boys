@@ -1,5 +1,5 @@
 // Rails where the map has rails, wires over the tram lines, and a tram running along them. Also the Heart of Midlothian in the setts by St Giles'.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell,mb,rng,MAT as M} from './world.js';
 import {grid,lane} from './marks.js';

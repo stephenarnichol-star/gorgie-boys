@@ -1,5 +1,5 @@
 // Everything drawn over the picture: strips, map, messages, talk, fights, and the words on the title and pause pages. The look is in ui.css.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,footY} from './world.js';
 import {bend} from './render.js';
 import * as P from './paint.js';

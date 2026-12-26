@@ -2,7 +2,7 @@
 // Seen from outside he sits where a rider sits. Seen through his own eyes the same body hangs from the eye: the shoulders are where your own
 // shoulders are (below and behind what you can see), so the arms always come up out of the bottom of the picture and never start in mid air,
 // and the legs stay on the real saddle and pedals. The eye itself is given in the bike's own space, so camera and body cannot drift apart.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ik,aim} from './people.js';
 import {dress} from './render.js';
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),t1=V(),t2=V(),t3=V(),t4=V(),t5=V(),t6=V(),q1=new THREE.Quaternion();

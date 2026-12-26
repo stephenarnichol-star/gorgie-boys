@@ -1,6 +1,6 @@
 // The wider festival: the places beyond the six acts on the Mile, the crowd rings, the hat, and the one door the other festival files come in by. ?oldfringe leaves all of it out.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W, rng, cell, pushOut, footY} from './world.js';
 import {T as TILE, CORE} from './tile.js';
 import {X, PL, fans, folk} from './state.js';

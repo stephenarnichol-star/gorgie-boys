@@ -1,6 +1,6 @@
 // Street acts, the quieter end: a string quartet, five voices and no instruments, the silent disco tour, the caricaturist, the poet with a typewriter and the one-man band.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as FE from './fest.js';
 import {W, cell, footY, pushOut, rng} from './world.js';
 import {CORE} from './tile.js';

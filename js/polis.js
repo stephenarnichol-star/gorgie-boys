@@ -1,6 +1,6 @@
 // The polis. Somebody has to really see you at it, tell you so, and really phone. Then two of them have to get here, find you, and catch you.
 // Nobody phones about what they could not see; there is one call at a time; and they never turn up where you are looking, or within forty metres.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,folk,cl,R} from './state.js';
 import {W,footY,cell,rayWall} from './world.js';
 import {T as TILE,CORE} from './tile.js';

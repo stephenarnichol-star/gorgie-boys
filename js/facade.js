@@ -1,6 +1,6 @@
 // How an Edinburgh front is set out. The floor lines belong to the whole building, so rows of windows run true round every
 // corner; windows are sized to their storey; and every door and shop stands on its own bit of pavement, however steep the street.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,cell,mb,kit,addSeg,MAT,chimney} from './world.js';
 import {dress} from './render.js';
 import {shops,streetKind,streetOf,WAY,USUAL,BLOCK} from './front.js';

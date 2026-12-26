@@ -1,7 +1,7 @@
 // Ties it together: setting up, every frame, the menus, and the way from one district to the next.
 import {loadVoices} from './voice.js';
 import {tickPlaces} from './ambient.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,keys,mouse,fans,folk,cl,R} from './state.js';
 import {W,H,cell,footY,rng,rayWall,go as walk} from './world.js';
 import {inCastle} from './castle.js';

@@ -1,6 +1,6 @@
 // Kinds of graffiti: the heart, the tag and whatever else is registered. Which one the can makes, where it fits, how it goes on while the key is held, and how it comes back after a reload.
 // ?oneheart in the address switches all of it off: the can then makes hearts and nothing else, as it always did.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL, X, folk} from './state.js';
 import {SV, save, THINGS} from './save.js';
 import * as P from './paint.js';

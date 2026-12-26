@@ -1,6 +1,6 @@
 // The festival on the Royal Mile. The street is shut to traffic, people have all of it: rings round the street acts, flyers, poster drums, cafe tables.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,rng,addSeg,cell,pushOut,footY} from './world.js';
 import {T as TILE} from './tile.js';
 import {X} from './state.js';

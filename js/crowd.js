@@ -1,6 +1,6 @@
 // Many people for little. Everybody who is not right beside you is drawn from here: one draw per body and distance, however many wear it.
 // How they move is read from a picture of poses (one row for each moment of each movement), what they wear is a few numbers each.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {body,moves,DO,HOLD,lay,CAST,HEM,CLUB,WEAR,after,isFem,later} from './people.js';
 import {gear,gearMat,SHADE,PAD} from './carry.js';

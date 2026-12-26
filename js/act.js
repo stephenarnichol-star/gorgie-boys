@@ -1,5 +1,5 @@
 // What you do: walk, ride, spray, fight and spit.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,keys,mouse,fans,folk,cl,R,turn} from './state.js';
 import {W,H,cell,footY,rayWall,pushOut,go,past,inside,outOf} from './world.js';
 import {scale} from './castle.js';

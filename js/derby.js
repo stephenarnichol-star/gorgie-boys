@@ -1,7 +1,7 @@
 // Derby day outside Gorgie: the nearer the ground, the more of the folk on the pavement are Hearts support walking to the match. Once a second it sets how
 // many of the new walking parties are supporters, from how far Tynecastle is. None in Leith or round Easter Road. In Gorgie itself match.js keeps the say.
 // And the end of the derby job, when the street turns round and sings.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ticks} from './plug.js';
 import {PL,X,fans,folk,cl,R,pick} from './state.js';
 import {W,H,cell,pushOut,rayWall} from './world.js';

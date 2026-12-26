@@ -6,7 +6,7 @@
    price of it in your pocket, every open door pours you one, every time, and it puts you back to full.
    The bar is one small set (howff.js), dressed afresh for each pub, that is not made until the first pint is poured, and is kept out of sight
    high over your head the rest of the time. Football rivalry only in here: nothing else. */
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,cl,R} from './state.js';
 import {W,H,MAT,cell,near as walls,go as go1} from './world.js';
 import {T as TILE} from './tile.js';

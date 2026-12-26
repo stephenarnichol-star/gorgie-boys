@@ -1,5 +1,5 @@
 // What the floor knows about itself: how open it is to the sky, how far the nearest wall is, and which paths are tarmac.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,cell,rng} from './world.js';
 import {dress} from './render.js';
 import {zoneAt} from './stone.js';

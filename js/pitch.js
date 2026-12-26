@@ -1,6 +1,6 @@
 // The playing surface and what stands on it. Bands in the grass are laid by the mower, so they swap light for dark as you walk round;
 // the lines are worked out on the graphics chip and stay sharp at your feet.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT} from './world.js';
 import {dress} from './render.js';
 // tubes and sheets gathered into one piece per material

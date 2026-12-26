@@ -1,7 +1,7 @@
 // Gulls over the roofs and doos on the pavements. Two instanced meshes, one draw each. The wings are worked in the vertex shader from two angles
 // a bird, so a frame costs a matrix and four numbers a bird and nothing is made while the game runs. No sound: the game has no recording of
 // either bird (snd/ was looked through), and nothing here is made up to stand in for one.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ticks} from './plug.js';
 import {W,H,cell,footY,rayWall,grid} from './world.js';
 import {X,PL,folk} from './state.js';

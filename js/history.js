@@ -2,7 +2,7 @@
 // The words are in lore.js. A plaque starts where its place really is and is then moved to the nearest bit of real wall that looks on to open
 // pavement. Before anything is fixed the wall is looked at (a tiny picture of how far away it is), so a plaque never hangs in the air, never
 // sits in a window or a doorway and never covers a sign. All the plaques of a district are one piece, in the paint the game already has.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,cell,footY,MAT,lod} from './world.js';
 import {T as TILE,CORE} from './tile.js';
 import {PL,X,fans} from './state.js';

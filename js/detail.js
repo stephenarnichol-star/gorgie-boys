@@ -1,6 +1,6 @@
 // The things you only notice up close: steps, buzzers, numbers, street signs, cafe tables, weeds, potholes, drains and old tags.
 import {inBlock,BLOCK} from './strip.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {pic,prop} from './pix.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,LIFT} from './render.js';

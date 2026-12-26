@@ -2,7 +2,7 @@
 // was kept until the whole district stood: 800 MB at the castle, more than half of it empty room and dead copies. Here they go into small pages
 // that are used again. A finished piece is laid out on one bench, put in order and packed there, and only the packed corners leave it.
 // ?oldpack keeps the old way; the computer always goes the old way, for its laps need every wall at once (pack.js).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {LITE} from './pix.js';
 export const PACKED = LITE && !/[?&](oldpack|nopack)/.test(location.search);
 

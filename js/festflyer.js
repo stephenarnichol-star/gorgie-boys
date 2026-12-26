@@ -1,6 +1,6 @@
 // The people with the flyers: they step into your way, make their pitch, follow two steps and give up. The card you are handed, and the paper that ends up round the bins.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as FE from './fest.js';
 import {W, rng} from './world.js';
 import {PL, X, folk} from './state.js';

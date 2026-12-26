@@ -1,6 +1,6 @@
 // What people point at from the top of the hill, each in its own place and at its own height above the sea (laser survey and published heights).
 // Hand-made and small: about a hundred triangles apiece, all in one mesh. Nothing here is drawn twice: a sight that stands in your own district is left out.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {farBowl} from './murrayfield.js';
 const ST=[.27,.235,.18],PALE=[.36,.33,.275],SOOT=[.150,.135,.112],BLACK=[.060,.056,.052],SL=[.062,.067,.077],GR=[.17,.33,.25],LEAD=[.13,.145,.15],RED=[.27,.135,.09],WHITE=[.62,.62,.60];
 class Mesh3{constructor(){this.p=[];this.n=[];this.c=[];this.x=this.z=this.y=0;this.k=1;this.s=0}

@@ -1,6 +1,6 @@
 // Arthur's Seat and Salisbury Crags. The cliffs are crag.js's, standing in the ground park.js laid; here is
 // what lies round them: scree, gorse and tussock, and on the top the survey pillar and the direction stone.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT,rng,addSeg,mb,cell,grid,inst} from './world.js';
 import {T as TILE} from './tile.js';
 import {dress} from './render.js';

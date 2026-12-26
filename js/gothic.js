@@ -1,6 +1,6 @@
 // Churches: pointed windows with stone tracery, hood moulds, buttresses and a west door, on the walls and roofs the laser survey measured.
 // And the crown steeple of St Giles', which nothing else in the city looks like.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb,MAT,rng} from './world.js';
 import {wc} from './stone.js';
 import {dress} from './render.js';

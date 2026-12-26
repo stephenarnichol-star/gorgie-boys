@@ -1,6 +1,6 @@
 // Street acts, the showmen: the statue who moves for a coin, fire on a tall unicycle, the escape artist, the magician inside his rope, and the piper at the bandstand.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as FE from './fest.js';
 import {footY} from './world.js';
 import {ik} from './people.js';

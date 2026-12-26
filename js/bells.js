@@ -3,7 +3,7 @@
 // `b` is seconds from midnight and nothing else is a clock here: the display, the strokes and the tune are written down against it, so 30, 60 and 120
 // pictures a second are the same show, and a page opened at three minutes past comes in at its third minute.
 // The display is one mesh of small cards, moved by the chip, standing where the Castle really stands: any roof between you and it is in the way, as it should be.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {X,PL,folk} from './state.js';
 import {SV} from './save.js';
 import {T as TILE} from './tile.js';

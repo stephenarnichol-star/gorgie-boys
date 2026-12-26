@@ -1,5 +1,5 @@
 // The camera: worn on the chest, over the shoulder, on the bike, or set up for a shot.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,cl,R,turn} from './state.js';
 import {W,H,footY,rayWall} from './world.js';
 import {BK} from './bike.js';

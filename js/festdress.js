@@ -1,6 +1,6 @@
 // What the festival hangs on the town: posters on every railing, bunting, venue signs with numbers, box-office huts and their queues, stalls, tents on the Meadows, the bandstand.
 // Every show and act here is made up.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as FE from './fest.js';
 import {W, footY, cell} from './world.js';
 import {T as TILE} from './tile.js';

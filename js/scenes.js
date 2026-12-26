@@ -1,7 +1,7 @@
 // Scenes: a talk, or a moment, told in cuts the way a film tells it. A scene is a list of beats; a beat is a shot, who speaks, the words, how long, and what happens.
 // The story's own words stay in lines.js: a beat points at one of them by its number. Words that are new here have ids starting x_ and no recording yet (they are listed in tools/newlines.json).
 // For the rest of the game: scene(name,{who,npc,lines,beats,yes,no,end,yesText,noText}) is true when it is now playing; playing(); stop(); watch() looks now and then for a first time that has a scene of its own.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,folk,turn} from './state.js';
 import {W,H,cell,footY,rayWall} from './world.js';
 import {shot} from './camera.js';

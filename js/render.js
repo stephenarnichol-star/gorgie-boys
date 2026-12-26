@@ -1,5 +1,5 @@
 // Lighting, sky, shared material shader and the finishing passes.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {Sun,SU} from './sun.js';
 import {GLH} from './tile.js';
 import {Steady} from './steady.js';
@@ -54,7 +54,8 @@ vec3 across(vec3 r,vec3 n,float D,float h,float q){float k=D/max(dot(r,n),.05),y
 export const U={...SU,flood:{value:new THREE.Vector4(1e6,1e6,1,1)},held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vector4()},openMap:{value:null},hgt:{value:null},gb:{value:new THREE.Vector4()},time:{value:0},sootMap:{value:null},dirMap:{value:null},rooms:{value:null},goods:{value:null},macro:{value:null},crackMap:{value:null}};
 // which way a vehicle's flank faces: for what its paint and glass reflect
 export const SIDE={v:'varying vec3 vSd;',b:'vSd=vec3(0.,0.,1.);\n#ifdef USE_INSTANCING\nvSd=mat3(instanceMatrix)*vSd;\n#endif\nvSd=mat3(modelMatrix)*vSd;'};
-let csm;
+// (a worker has no lights and no shadows: menv.js)
+let csm=globalThis.NOSUN||undefined;
 export function makeCSM(scene,r,intensity=11){
   csm=new Sun(scene,SUN,intensity,LITE?1024:2048);if(r&&!/[?&]sheets=0/.test(location.search))csm.hook(r);return csm}
 // Adds shadows, sky openness, soot and wet ground to a standard material.

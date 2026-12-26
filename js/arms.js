@@ -1,5 +1,5 @@
 // What stands about the Castle: the guns on their carriages, Mons Meg, the gun that fires at one, clock faces, lamps, rails and signs. Also every bronze on a plinth in town.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {G,box} from './kit.js';
 import {W,H,cell} from './world.js';

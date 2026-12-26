@@ -1,7 +1,7 @@
 // The cliffs of Holyrood Park, whole. The laser survey was walked along the foot of every face (tools/crags.py): at each stop the foot, the brink
 // and the ground between them. Here that becomes one unbroken wall: a column a stride wide between every two stops, standing sheer, stepping back
 // where the survey does, broken off at its own heights, closed against both its neighbours. park.js takes the ground behind it out of the way.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {gz,T as TILE} from './tile.js';
 const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let job=null,near=null;

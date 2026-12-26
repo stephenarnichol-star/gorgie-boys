@@ -3,7 +3,7 @@
 // then turned into the head bone's own measure, so it goes where the head goes. Nothing is made until it is first worn; a shape is made once
 // and shared by you and the man in the fitting room. The hair under a hat, or under the band of the headphones, is pressed in by a few lines
 // in the shaders of your head and your hair (HEAD and TUFTY, put in by people.js); without a hat they do nothing.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {hatFit} from './grasp.js';
 const {sin, cos, abs, min, max, pow, hypot, sqrt, sign, PI} = Math, TAU = PI * 2;

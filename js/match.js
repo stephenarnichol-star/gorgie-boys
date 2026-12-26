@@ -1,6 +1,6 @@
 // Match day in Gorgie: the Hearts support walks to Tynecastle from every street, in at the turnstiles past the stewards. A song outside the pubs, folk meeting
 // at the brick heart, and the polis in pairs.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {ready,isFem} from './people.js';
 import {PL,X,cl,R,pick} from './state.js';
 import {W,H,cell,pushOut} from './world.js';

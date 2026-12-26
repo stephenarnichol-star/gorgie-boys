@@ -1,6 +1,6 @@
 // Landmarks the street builder can't guess at, drawn from photographs: the Balmoral's clock tower and roofs, the National Monument,
 // Nelson's telescope and Dugald Stewart's little temple on Calton Hill.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,mb,MAT,H,addSeg} from './world.js';
 import {wc} from './stone.js';
 import {dress} from './render.js';

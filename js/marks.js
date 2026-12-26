@@ -1,5 +1,5 @@
 // Everything painted on the road, and the kerbs that come down at the crossings. Sizes are from the Traffic Signs Manual, chapter 5.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {W,H,cell,mb,MAT as M} from './world.js';
 import {zoneAt} from './stone.js';

@@ -1,7 +1,7 @@
 // The rest of Edinburgh, seen from wherever you stand: ground from the public laser survey, every row of houses in its own place under slate,
 // the woods and parks, the lochs, the Forth, and the hills all round. sights.js has the spires, domes and bridges.
 import {inCastle,holeGL} from './castle.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {gz,T as TILE} from './tile.js';
 import {W} from './world.js';

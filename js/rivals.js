@@ -2,7 +2,7 @@
 // clothes in other colours; and a hat, a hood, a collar, a flag or a can made here, which are one piece with the scarf, so nobody costs a draw more
 // than before), how they stand and walk, and the numbers they fight with. crew.js asks: cast() which body, enlist() dress him and give him his numbers,
 // mix() who comes round the corner together, hit() how hard he lands one; and, further down, how each of them fights (fight, struck, fell, shy, took, say, tick).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {pic} from './pix.js';
 import {CLUB,HOLD,ready,body,drape,fist} from './people.js';

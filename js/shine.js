@@ -1,6 +1,6 @@
 // What a vehicle shows of its street. Paint and glass mirror the fronts on either side of it (a picture of our own Gorgie Road, one half in the sun, the other
 // in the shade) with the sky above their roofs; and behind the glass there is an inside: seats, head restraints, a wheel, and the light of the far windows.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {load} from './pix.js';
 import {SUN,SIDE} from './render.js';
 const F=v=>v.toFixed(4),V=(...a)=>`vec${a.length}(${a.map(F).join(',')})`;

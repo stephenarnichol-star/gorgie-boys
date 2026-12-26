@@ -1,6 +1,6 @@
 // More of Gorgie's own buildings, each drawn from photographs on its surveyed footprint: the church by White Park with its red spire,
 // the McLeod Street tenement with its green balconies, the cream flats and pointed towers of Sinclair Place.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,MAT,mb,addSeg} from './world.js';
 import {kit,Q,T3,face,band,floor,win,spin,SC,SL,LEAD} from './masonry.js';
 import {wc0,cast} from './stone.js';

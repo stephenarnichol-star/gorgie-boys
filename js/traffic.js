@@ -1,6 +1,6 @@
 // Moving traffic. Every street that is open to cars is a pair of lanes, joined by the turns at its corners; cars, vans, cabs and buses find their own way through.
 // They keep left, queue, indicate, wait at red lights, at zebras and for whoever has the right of way, pull in at stops, and brake for you (if they can).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {meta,PAINT,lite,hue,poolTex,POOL as PS} from './cars.js';
 import {W,H,rng,cell} from './world.js';
 import {U} from './render.js';

@@ -1,5 +1,5 @@
 // Football grounds you can walk into. Every stand keeps its mapped footprint and surveyed roof height; the terracing, seats and roof inside are built to fit.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb,rng,addSeg,near,paintCell,MAT,kit,cell} from './world.js';
 import {dress,SUN} from './render.js';
 import {T as TILE} from './tile.js';

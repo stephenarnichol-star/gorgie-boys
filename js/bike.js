@@ -1,5 +1,5 @@
 // The bike: "Bicycle ^^" by andyvargas (CC BY 4.0), taken apart so wheels, cranks and bars all move. B to get on and off.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {pack,pic} from './pix.js';
 import {dress} from './render.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';

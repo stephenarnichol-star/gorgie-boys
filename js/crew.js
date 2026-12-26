@@ -1,5 +1,5 @@
 // Everybody on the street: rivals, polis, castle stewards, your mates, match-day folk and passers-by.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {FEW,PHN} from './few.js';
 import {PL,X,fans,folk,cl,R,pick,turn} from './state.js';
 import {W,grid,cell,footY,pushOut,near,inside,outOf} from './world.js';

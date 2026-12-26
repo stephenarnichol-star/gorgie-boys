@@ -1,6 +1,6 @@
 // An Edinburgh double-decker, measured off photographs: 10.5 m long, madder below, white above, gold lines, doors on the kerb side.
 // The body is one smooth skin; the paint, windows, passengers and destination are drawn on a long strip that wraps round it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,AXES,common,shineU} from './shine.js';
 import {blinds} from './blinds.js';

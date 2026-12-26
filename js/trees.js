@@ -1,6 +1,6 @@
 // Trees in full summer leaf. Each is a crown of rounded masses on real limbs: every mass is a shell of leaf sprays (built from photographed
 // leaves), shaded as the mass it belongs to, dark inside and underneath, and lit through where the sun is behind it.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress,SUN} from './render.js';
 import {pic,LITE} from './pix.js';

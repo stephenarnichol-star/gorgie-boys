@@ -1,5 +1,5 @@
 // Side jobs on the bike: the paper round and the time trial.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import * as SD from './side.js';
 import {PL,X,cl,turn,keys} from './state.js';
 import {W,cell,footY,pushOut,rayWall} from './world.js';

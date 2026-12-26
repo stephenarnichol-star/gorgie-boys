@@ -1,6 +1,6 @@
 // Real walls: fourteen photographed materials in one stack, and the rules for which Edinburgh building wears which.
 import {DIR,SMALL,bitmap,lost,old} from './pix.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {dress} from './render.js';
 import {T as TILE} from './tile.js';
 // how much of each photograph's own colour to let through over the building's

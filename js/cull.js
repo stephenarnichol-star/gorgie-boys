@@ -1,7 +1,7 @@
 // Thirteen thousand pieces of this district never move. three.js would walk through every one of them four times a picture: once to see
 // whether it had moved, once for the picture and once for each shadow map. This keeps their places in one flat list, picks out the few
 // hundred that can be seen (or can throw a shadow on something), and hands over only those.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {Veil} from './veil.js';
 let S=null,all=null,F=[],B=new Float32Array(0),n=0,rest=[],at=0;const see=[],cast=[],pl=new Float64Array(24),Fr=new THREE.Frustum(),PM=new THREE.Matrix4(),sp=new THREE.Sphere();
 let V=null;export const count={seen:0,cast:0,loose:0,get veilOf(){return V},get veil(){return V&&{hidden:V.no,asked:V.asked,waiting:V.fly.length-V.head,corners:V.mem.length}}};

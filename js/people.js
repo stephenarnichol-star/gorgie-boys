@@ -1,5 +1,5 @@
 // Scanned people (Microsoft Rocketbox), club colours, animation, and punches by inverse kinematics.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {read,cut,load,pic,unzip,DIR} from './pix.js';
 import {clone} from '../vendor/jsm/utils/SkeletonUtils.js';
 import {dress,SUN} from './render.js';

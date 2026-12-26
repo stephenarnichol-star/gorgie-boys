@@ -1,6 +1,6 @@
 // The tram stops: a raised platform beside the rails wherever the map has one, with its thin steel canopy on fat round columns,
 // glass at the back, the pink name plate, a ticket machine and the sign that counts the minutes.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {dress} from './render.js';
 import {W,H,cell,paintCell} from './world.js';

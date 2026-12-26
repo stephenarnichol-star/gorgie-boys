@@ -1,5 +1,5 @@
 // Edinburgh is stored in districts, each 910 by 670 metres of streets with a margin round it. This loads one and knows where the others are.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {read} from './pix.js';
 import {layer,lay} from './streetdata.js';
 import {decks} from './deck.js';

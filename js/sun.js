@@ -2,7 +2,7 @@
 // you have gone a little way. So do two kept sheets behind the near ones: many times a second a near map is copied from its sheet and
 // only what moves is drawn on top, which spares the town being drawn over and over for the sake of a few walkers.
 // Each pixel finds the sharpest map that covers it, takes a handful of samples, and is lit once.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 const R=[8,33,135,520],FWD=[3.5,13,0,0],LIFT=[260,280,360,760],SLACK=[1.3,4.5],V=()=>new THREE.Vector3(),Mq=new THREE.Matrix4(),Fq=new THREE.Frustum(),NONE=new THREE.Matrix4().set(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1);
 export const SU={shA:{value:null},shB:{value:null},shC:{value:null},shD:{value:null},shM:{value:[0,1,2,3].map(()=>NONE)},shK:{value:[0,1,2,3].map(()=>new THREE.Vector4())},shE:{value:Array.from({length:9},V)}};
 // The sun is a disc and not a point: the shadow of something more than SOFT metres off (a roof, a chimney, a tall tree) has a soft edge.

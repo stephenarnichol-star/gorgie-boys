@@ -1,6 +1,6 @@
 // Side jobs with an eye: the photograph for Tam and the banner.
 import * as SD from './side.js';
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {PL,X,fans,folk,keys,mouse,cl,turn} from './state.js';
 import {W,H,cell,footY,rayWall} from './world.js';
 import {T as TILE} from './tile.js';

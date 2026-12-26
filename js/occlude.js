@@ -1,6 +1,6 @@
 // What can be seen from here? Walks outward in every direction over the real building heights, keeps the skyline as it goes,
 // and hides anything that sits wholly below it. It covers all directions at once, so nothing changes when you only turn.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 const S=4,RAYS=360,STEPS=84,hor=new Float32Array(RAYS*STEPS);
 let hg,w,h,bx,bz,list=[];
 export function initOcc(scene,map,gb){const s2=2,cw=Math.ceil((gb[1]-gb[0])/s2),ch=Math.ceil((gb[3]-gb[2])/s2),c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,cw,ch);bx=gb[0];bz=gb[2];

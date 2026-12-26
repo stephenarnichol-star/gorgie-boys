@@ -1,7 +1,7 @@
 // Murrayfield, measured off the laser survey: one bowl without a gap, tall round three sides and nine metres lower along the east.
 // (u,v) are metres from the centre spot, u towards the north stand and v towards the east one; f is how far back from the front wall you are.
 // Sections, colours and signs follow photographs from the pitch, the west stand, the tram stop and the back pitches.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,H,mb,rng,addSeg,paintCell,cell,MAT} from './world.js';
 import {dress} from './render.js';
 import {T as TILE} from './tile.js';

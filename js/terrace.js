@@ -1,7 +1,7 @@
 // Seats and the folk in them, for every ground. A row of a block is one flat sheet: every seat and every person on it is worked out
 // on the graphics chip, so a full house costs no more than an empty one. Right beside you the seats turn solid.
 // The people are the game's own scanned bodies, photographed once: sitting and standing, a scarf on half of them (pix/crowd.webp).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import {W,rng} from './world.js';
 import {dress} from './render.js';
 import {pic} from './pix.js';
