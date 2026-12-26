@@ -28,11 +28,13 @@ const cam=new THREE.OrthographicCamera(),dock=new THREE.Scene(),plain=new THREE.
 // onto the chip without drawing any of it
 function load(r,l){tray||=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});const n=l.map(m=>{const d=m.geometry.drawRange,c=d.count;d.count=0;return[m,c]});dock.children=l;const t=r.getRenderTarget();r.setRenderTarget(tray);r.render(dock,cam);r.setRenderTarget(t);for(const[m,c]of n)m.geometry.drawRange.count=c;dock.children=[]}
 function bring(G,n){const L={...n,at:Math.round(performance.now()),from:[Math.round(PL.x),Math.round(PL.z)]},t0=performance.now(),mark=k=>L[k]=Math.round(performance.now()-t0),r=G.r,scene=G.scene,{dx,dz}=n;log.blocks.push(L);
+  // (what took more than 15 ms of a picture is written down)
+  const slow=L.slow=[],timed=(k,g)=>({next(){const t=performance.now(),v=g.next(),d=performance.now()-t;if(d>15)slow.push([k,Math.round(t-t0),Math.round(d)]);return v}}),then=(k,g)=>later(timed(k,g));
   return new Promise((ok,no)=>{const w=new Worker(`mason.js?test&lite&touch&d=${n.k}&block=${n.box}&cut=${n.k}_${n.box.join('_')}`,{type:'module'});w.onerror=e=>{w.terminate();no(new Error('mason: '+e.message+' '+e.filename+':'+e.lineno))};
     const S={meshes:[],geo:[],paints:[],mb:0};
     w.onmessage=e=>{const m=e.data;if(m.fail||m.rej){w.terminate();no(new Error((m.fail||'')+(m.stack||'')+(m.rej||'')));return}if(m.font){L.font=m.font;return}
-      if(m.sheets){mark('built');L.worker=m.built;L.steps=m.steps;L.corners=m.corners;L.pieces=m.pieces;L.left=m.left;S.cars=m.cars;later(sheets(m)).then(()=>w.postMessage(1),no);return}
-      if(m.last)w.terminate();later(pieces(m.send,m.bytes)).then(()=>{if(!m.last)w.postMessage(1);else{mark('onChip');later(paints()).then(dry).then(()=>later(stand())).then(()=>{change();later(sweep()).then(()=>{mark('swept');ok()},no)}).catch(no)}},no)};
+      if(m.sheets){mark('built');L.worker=m.built;L.steps=m.steps;L.corners=m.corners;L.pieces=m.pieces;L.left=m.left;S.cars=m.cars;then('sheets',sheets(m)).then(()=>w.postMessage(1),no);return}
+      if(m.last)w.terminate();then('pieces',pieces(m.send,m.bytes)).then(()=>{if(!m.last)w.postMessage(1);else{mark('onChip');then('paints',paints()).then(dry).then(()=>then('stand',stand())).then(()=>{change();then('sweep',sweep()).then(()=>{mark('swept');ok()},no)}).catch(no)}},no)};
     // the block's own sheets of the ground, and every paint once more with those in it
     function*sheets(m){const s=m.sheets,like=(q,o)=>{const t=new THREE.DataTexture(q.a,q.w,q.h,o.format,o.type);t.magFilter=o.magFilter;t.minFilter=o.minFilter;t.unpackAlignment=o.unpackAlignment;t.needsUpdate=true;return sentOff(t)},own=new Map();
       const g=s.gb;own.set(U.gb,{value:new THREE.Vector4(g[0]+dx,g[1]+dx,g[2]+dz,g[3]+dz)});
