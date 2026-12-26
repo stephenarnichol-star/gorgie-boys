@@ -164,7 +164,7 @@ function near0(U,X,n,C,R){const J=new Uint8Array(n+1);for(let i=0;i<X.length;i+=
 // The packed copy of a paint is made when its first piece comes. How far the numbers of a piece reach goes to the chip as a number and is not written into
 // the program, so all pieces of a paint share one program, in this district and the next. LEAST: one copy of the paint does for nearly every piece of it
 const LEAST={wall:128,civic1wall:128,wet:512,pave:512,setts:512,lawn:512,yard:256,kerb:32,sheet:128,slate:32,plank:128,paint:128,trk:512,track:512,std:32,sootd:16,fence:8},PALE={sheet:.5,trk:.25},COATS=new Map(),HEADU=[0,1].map(w=>'uniform float pKu_,pKc_;\n'+HEAD({u:'pKu_',c:'pKc_'},w));
-function coat(m,k,K,wall){let l=COATS.get(m);if(!l)COATS.set(m,l=new Map());const id=K.u+'_'+K.c;let v=l.get(id);if(v)return v;v=m.clone();l.set(id,v);v.onBeforeCompile=(s,r)=>{m.onBeforeCompile.call(m,s,r);s.uniforms.pKu_={value:K.u};s.uniforms.pKc_={value:K.c};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADU[wall?1:0])};
+function coat(m,k,K,wall){let l=COATS.get(m);if(!l)COATS.set(m,l=new Map());const id=K.u+'_'+K.c;let v=l.get(id);if(v)return v;v=m.clone();v.of=m;l.set(id,v);v.onBeforeCompile=(s,r)=>{m.onBeforeCompile.call(m,s,r);s.uniforms.pKu_={value:K.u};s.uniforms.pKc_={value:K.c};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADU[wall?1:0])};
   v.customProgramCacheKey=()=>m.customProgramCacheKey()+'#p';v.userData.packed=K;return v}
 // the paints may have been changed since: the copies are brought up to them
 const recoat=()=>{for(const[m,l]of COATS)for(const v of l.values()){const K=v.userData.packed;v.copy(m);v.defines={...m.defines};v.userData={...m.userData,packed:K}}COATS.clear()};
@@ -176,6 +176,10 @@ export function packOne(o,thin){if(!fit(o))return false;const t0=performance.now
   let um=0,cm=0,lo=0;for(let i=0;i<n*2;i++){const v=U[i]<0?-U[i]:U[i];if(v>um)um=v}if(!wall)for(let i=0;i<n*3;i++){const v=C[i];if(v>cm)cm=v;else if(v<lo)lo=v}
   if(!wall&&(cm>4||lo<-.001)||um>2047)return false;const F=LEAST[k]||2,V=um*1.0001,K={u:V<=F?F:up2(V),c:wall?.25:Math.max(PALE[k]||1,up2(cm*1.0001))},q=one(g,K,wall,gone);if(!q)return false;cut(g.index);
   o.wS=q.w;o.geometry=q.g;o.matrix.copy(q.m);o.matrixWorld.copy(q.m);o.material=coat(m,k,K,wall);info.corners=(info.corners||0)+n;info.meshes=(info.meshes||0)+1;info.ms=(info.ms||0)+performance.now()-t0;return true}
+// the same paint once more for a block of the next district: packed the same way (K; null for what is not packed), with that block's own sheets put in by swap
+export function coatFor(m,K,swap){const k=m.customProgramCacheKey(),wall=WALLS.has(k),v=m.clone();v.defines={...m.defines};v.userData={...m.userData,packed:K};
+  v.onBeforeCompile=(s,r)=>{m.onBeforeCompile.call(m,s,r);swap(s.uniforms);if(K){s.uniforms.pKu_={value:K.u};s.uniforms.pKc_={value:K.c};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEADU[wall?1:0])}};
+  v.customProgramCacheKey=()=>k+(K?'#p':'');return v}
 // and at the end whatever else stands still: the town's smaller things, made in other files
 export function packRest(scene){const by=new Map();scene.updateMatrixWorld();scene.traverse(o=>{if(!fit(o))return;const m=o.material,e=by.get(m)||{l:[],n:0};by.set(m,e);e.l.push(o);e.n+=o.geometry.attributes.position.count});
   for(const[m,e]of by){const k=m.customProgramCacheKey(),all=e.n>=15000||COATS.has(m);for(const o of e.l)if(!(all&&packOne(o,o.userData.sliver)))flap(o,k,o.userData.sliver)}

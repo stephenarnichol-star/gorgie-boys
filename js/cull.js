@@ -38,6 +38,8 @@ export function settle(scene,sun,main,live){if(main&&!/[?&]veil=0/.test(location
   // each of the two near ones is copied from its kept sheet, and what moves is drawn on top
   sheet=sun;sun.pass=(shadow,i,kept,part)=>{if(kept){S.children=pick(shadow.getFrustum(),cast,1,0,1);return}if(i<2&&!sun.w&&sun.copy){sun.copy(i);S.children=pick(shadow.getFrustum(),cast,1,0,2)}else S.children=pick(part||shadow.getFrustum(),cast,1,i>1);count.cast=cast.length};sun.stale();
   return{fixed:n,rest:rest.length}}
+// have the chip mix these paints before anybody sees them
+export const mix=o=>cold.add(o),mixed=(o,r)=>{const p=r.properties.get(o.material).currentProgram;return!!p&&p.isReady()};
 // put a new, still thing (paint on a wall) with the still ones
 export const still=o=>{const i=rest.indexOf(o);if(i<0||!S)return;rest.splice(i,1);o.updateMatrixWorld(true);fix(o);if(sheet&&o.castShadow)sheet.stale()};
 export{see,cast};

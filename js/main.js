@@ -10,6 +10,7 @@ import {init,tick,PL} from './game.js';
 import {stalled} from './input.js';
 import {JOBS,WHO} from './lines.js';
 import {where} from './tile.js';
+import {AHEAD} from './strip.js';
 import {LITE,SMALL,lost} from './pix.js';
 import {PACKED,sweepUp,lull} from './bricks.js';
 // the poster in index.html is on the screen already; this only moves its bar along: fetching is most of it, handing over to the chip the rest
@@ -108,4 +109,4 @@ try{
     if(t-seen<4000)adapt(gap/1000);if(gap>1000&&!G.hold)stalled();/* a long stop is never a long step: a twentieth of a second at most */const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
   // the first people, their voices and the street's sounds come in behind the title: what that leaves about goes while nobody is playing yet
   if(PACKED)for(const t of[600,1300,2200])setTimeout(sweepUp,t);
-  LD.p(1);G.boot();LD.keep()}catch(e){console.error(e);LD.fail('Haar.','Edinburgh is in there somewhere, but it would not load. ('+(e&&e.message||'one of the files')+')')}
+  LD.p(1);G.boot();LD.keep();if(AHEAD)import('./ahead.js').then(m=>m.start(G))}catch(e){console.error(e);LD.fail('Haar.','Edinburgh is in there somewhere, but it would not load. ('+(e&&e.message||'one of the files')+')')}

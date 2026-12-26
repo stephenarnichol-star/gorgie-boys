@@ -1,0 +1,27 @@
+// So that a piece made elsewhere (mason.js) can say which paint it wants, and so that the page's own rim can go block by block (js/ahead.js).
+import * as THREE from '../vendor/three.module.js';
+import {region,AHEAD,BLOCK} from './strip.js';
+// the paints of the town have a name; every other paint is known by its looks
+export const naming=M=>{if(AHEAD||BLOCK)for(const k in M)if(M[k]&&M[k].isMaterial)M[k].userData.nm??=k};
+const MAPS=['map','normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','emissiveMap'],r3=v=>Math.round(v*1000)/1000;
+export const sig=m=>m.userData.nm||[m.type.replace(/Mesh|Material/g,''),(k=>k.length>40?k.length+k.replace(/\W/g,'').slice(-24):k)(m.customProgramCacheKey().replace(/#p$/,'')),m.color?m.color.getHexString():'',r3(m.roughness??0),r3(m.metalness??0),r3(m.opacity),m.side,+m.transparent,m.alphaTest,+m.vertexColors,m.emissive?m.emissive.getHexString():'',...MAPS.map(k=>m[k]?(m[k].name||'~'):'')].join(';');
+
+/* The page's rim, ordered by blocks. What was made in heaps that lie across a line (railings, lamps, trees, litter) is parted there; what cannot be parted belongs to the block its middle is in */
+const M4=new THREE.Matrix4(),B=new THREE.Box3(),S=new THREE.Vector3();
+export const parted={inst:0,heap:0,whole:0,odd:[]};
+const COPY=['castShadow','receiveShadow','renderOrder','visible','frustumCulled','matrixAutoUpdate','customDepthMaterial'];
+export function apart(scene,lod){scene.updateMatrixWorld();const L=[],far=new Map(lod.map(l=>[l[0],l]));
+  scene.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh&&o.frustumCulled&&!o.userData.dyn&&!o.userData.noocc&&o.userData.rg===undefined&&!(o.isInstancedMesh&&o.instanceMatrix.usage===THREE.DynamicDrawUsage)){for(let p=o.parent;p&&p!==scene;p=p.parent)if(p.userData.rg!==undefined||p.userData.dyn)return;L.push(o)}});
+  const twin=(o,n,rg)=>{for(const k of COPY)if(o[k]!==undefined)n[k]=o[k];n.matrix.copy(o.matrix);n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);n.userData={...o.userData,rg};o.parent.add(n);n.updateMatrixWorld(true);const l=far.get(o);if(l)lod.push([n,l[1]]);return n};
+  for(const o of L){if(o.isInstancedMesh){o.computeBoundingBox();B.copy(o.boundingBox)}else{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();B.copy(g.boundingBox)}B.applyMatrix4(o.matrixWorld);if(!isFinite(B.max.x)||B.max.x-B.min.x>700)continue;
+    const c=[region(B.min.x,B.min.z),region(B.max.x,B.min.z),region(B.min.x,B.max.z),region(B.max.x,B.max.z)];if(c.every(v=>v===c[0])){o.userData.rg=c[0];continue}
+    const mid=()=>{B.getCenter(S);o.userData.rg=region(S.x,S.z);parted.whole++},g=o.geometry,at=g.attributes;
+    if(o.isInstancedMesh){if(Object.values(at).some(a=>a.isInstancedBufferAttribute||a.data&&a.data.isInstancedInterleavedBuffer)){parted.odd.push(o.material.customProgramCacheKey().slice(0,20));mid();continue}
+      const by=new Map(),A=o.instanceMatrix.array,C=o.instanceColor&&o.instanceColor.array;for(let i=0;i<o.count;i++){M4.fromArray(A,i*16);S.setFromMatrixPosition(M4).applyMatrix4(o.matrixWorld);const k=region(S.x,S.z);(by.get(k)||by.set(k,[]).get(k)).push(i)}
+      if(by.size<2){o.userData.rg=[...by.keys()][0]??'';continue}let first=1;const parts=[...by].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,l])=>{const m=new Float32Array(l.length*16),q=C&&new Float32Array(l.length*3);l.forEach((i,n)=>{m.set(A.subarray(i*16,i*16+16),n*16);if(q)q.set(C.subarray(i*3,i*3+3),n*3)});return[k,l.length,m,q]});
+      for(const[k,n,m,q]of parts){let I=o;if(!first)I=twin(o,new THREE.InstancedMesh(g,o.material,1),k);first=0;I.instanceMatrix=new THREE.InstancedBufferAttribute(m,16);if(q)I.instanceColor=new THREE.InstancedBufferAttribute(q,3);I.count=n;I.userData.rg=k;I.boundingBox=null;I.computeBoundingSphere();I.computeBoundingBox()}parted.inst++;continue}
+    if(at.pq||!g.index||g.groups.length||o.userData.fc||o.children.length||g.index.array.length<3||o.matrixWorld.elements[0]!==1||g.drawRange.start){mid();continue}
+    const P=at.position,X=g.index.array,n=Math.min(X.length,g.index.count,g.drawRange.count),by=new Map(),W=o.matrixWorld.elements;for(let i=0;i<n;i+=3){const a=X[i],b=X[i+1],d=X[i+2],k=region((P.getX(a)+P.getX(b)+P.getX(d))/3+W[12],(P.getZ(a)+P.getZ(b)+P.getZ(d))/3+W[14]);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(a,b,d)}
+    if(by.size<2){o.userData.rg=[...by.keys()][0]??'';continue}let first=1;for(const[k,l]of[...by].sort((a,b)=>a[0]<b[0]?-1:1)){const to=new Map(),src=[],ix=new Uint32Array(l.length);l.forEach((v,i)=>{let j=to.get(v);if(j===undefined){to.set(v,j=src.length);src.push(v)}ix[i]=j});const h=new THREE.BufferGeometry(),same=new Map();
+      for(const q in at){const a=at[q],s=a.isInterleavedBufferAttribute,F=s?a.data.array:a.array,st=s?a.data.stride:a.itemSize,off=s?a.offset:0;if(s){let d=same.get(a.data);if(!d){const R=new F.constructor(src.length*st);src.forEach((v,i)=>R.set(F.subarray(v*st,v*st+st),i*st));same.set(a.data,d=new THREE.InterleavedBuffer(R,st))}h.setAttribute(q,new THREE.InterleavedBufferAttribute(d,a.itemSize,off,a.normalized))}else{const R=new F.constructor(src.length*st);src.forEach((v,i)=>R.set(F.subarray(v*st,v*st+st),i*st));h.setAttribute(q,new THREE.BufferAttribute(R,st,a.normalized))}}
+      h.setIndex(new THREE.BufferAttribute(src.length<65536?Uint16Array.from(ix):ix,1));h.computeBoundingSphere();h.computeBoundingBox();h.userData={...g.userData};let m=o;if(!first)m=twin(o,new THREE.Mesh(h,o.material),k);else o.geometry=h;first=0;if(m.wS)m.wS=h.boundingSphere;m.userData.rg=k}parted.heap++}}
