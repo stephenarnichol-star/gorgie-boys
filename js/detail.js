@@ -1,4 +1,5 @@
 // The things you only notice up close: steps, buzzers, numbers, street signs, cafe tables, weeds, potholes, drains and old tags.
+import {inBlock,BLOCK} from './strip.js';
 import * as THREE from 'three';
 import {pic,prop} from './pix.js';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
@@ -68,7 +69,7 @@ export async function detail(scene){const R=rng(404),L={};const put=(k,x,z,y,s,a
   await Promise.all([['table',60,1],['board',55,1],['crate',45,1],['planter',55,1],['weed',26],['sorrel',24],['fern',34],['shrub',24],['can',18],['light',45],['cam',40],['meter',40],['bench',60,1],['tyre',45,1]].map(async([k,far,sh])=>{if(!L[k])return;for(const[g,m]of await prop(k)){const pl=/weed|sorrel|fern|shrub/.test(k);if(m.transparent&&!pl){m.transparent=false;m.alphaTest=.5}inst(scene,g,pl?plant(m):dress(m,{key:'prop'}),L[k],!!sh,far)}}));
   W.detail=L}
 const q0=()=>{const p=[],n=[],u=[],c=[];return{p,n,u,c}};
-function mbOf(){const o=q0();o.quad=(a,b,c,d,n,u,col)=>{for(const[k,q]of[[0,a],[1,b],[2,c],[0,a],[2,c],[3,d]]){o.p.push(...q);o.n.push(...n);o.u.push(u[k*2],u[k*2+1]);o.c.push(...col)}};return o}
+function mbOf(){const o=q0();o.quad=(a,b,c,d,n,u,col)=>{if(!inBlock(a[0],a[2]))return;for(const[k,q]of[[0,a],[1,b],[2,c],[0,a],[2,c],[3,d]]){o.p.push(...q);o.n.push(...n);o.u.push(u[k*2],u[k*2+1]);o.c.push(...col)}};return o}
 function add(scene,o,m,far){if(!o.p.length)return;const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',o.p,3],['normal',o.n,3],['uv',o.u,2],['color',o.c,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));const k=new THREE.Mesh(g,m);k.receiveShadow=true;k.matrixAutoUpdate=false;scene.add(k)}
 const INK=[[.012,.012,.014],[.012,.012,.014],[.55,.55,.54],[.05,.07,.25],[.30,.30,.31],[.20,.02,.05]];
 function tag(s,u,y,w,o,R){const i=Math.floor(R()*16),a=(i%4)/4,b=1-((i>>2)+1)/4,h=w/2,c=INK[Math.floor(R()*INK.length)],t=(R()-.5)*.16,q=(x,v)=>s.P(u+x-v*t,y+v+x*t,o),p=q(0,0);mb('tag',p[0],p[2]).quad(q(-h,-h*.9),q(h,-h*.9),q(h,h*.9),q(-h,h*.9),[s.nx,0,s.nz],[a,b,a+.25,b,a+.25,b+.25,a,b+.25],c)}

@@ -1,5 +1,6 @@
 // Street lamps, each kind where it stands in the city: tram poles with two heads along Princes Street, twin globes on Lothian Road, black swan-necks in the New Town,
 // cast-iron lanterns on the Royal Mile and Calton Hill, plain galvanised columns everywhere else. Drawn fine close by and as a few plain boxes further off.
+import {inBlock,BLOCK} from './strip.js';
 import * as THREE from 'three';
 import {mergeGeometries} from '../vendor/jsm/utils/BufferGeometryUtils.js';
 import {W,H,cell} from './world.js';
@@ -60,7 +61,7 @@ export const TALL=[9.09,5.5,10.4,7.4,8.4,4.2,1,11.4,8.4,8];
 export const pack=g=>{const n=g.attributes.position.count,c=g.attributes.color,m=g.attributes.normal,C=new Uint8Array(n*4),N=new Int8Array(n*4);for(let i=0;i<n;i++){C[i*4]=Math.sqrt(c.getX(i))*255;C[i*4+1]=Math.sqrt(c.getY(i))*255;C[i*4+2]=Math.sqrt(c.getZ(i))*255;N[i*4]=m.getX(i)*127;N[i*4+1]=m.getY(i)*127;N[i*4+2]=m.getZ(i)*127}const q=new THREE.BufferGeometry();q.setAttribute('position',g.attributes.position);q.setAttribute('normal',new THREE.BufferAttribute(N,4,true));q.setAttribute('color',new THREE.BufferAttribute(C,4,true));q.setAttribute('uv',g.attributes.uv);return q};
 // where they stand; their feet are solid, and other furniture keeps clear of them
 export function lampList(map){if(W.lampL)return W.lampL;const o=[];for(const[x,z,t,a,h]of map.st?.l||map.lamps.map(l=>[l[0],l[1],0,0,90])){if(close()&&inCastle(x,z)>0)continue;const c=cell(x,z);if(t!==6&&c!==0&&!(t===2&&c===1))continue;const s=t===6||t===2?1:Math.max(.8,Math.min(1.3,h/10/TALL[t]));o.push({x,z,t,s,a,y:t===6?H(x+Math.cos(a)*.6,z+Math.sin(a)*.6)+h/10:H(x,z)-(c===1?.12:0)});if(t!==6){const r=t===2?.17:t===5?.15:.09;W.cars.push({x,z,ux:1,uz:0,l:r,w:r,post:1})}}for(const e of tramPoles(map,o)){o.push(e);W.cars.push({x:e.x,z:e.z,ux:1,uz:0,l:.15,w:.15,post:1})}return W.lampL=o}
-export function lamps(scene,map,mat){const L=lampList(map),C=110,by={};for(const l of L)(by[Math.floor(l.x/C)+','+Math.floor(l.z/C)]||=[]).push(l);const N=near().map(pack),F=far().map(pack),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),sc=new THREE.Vector3(),D=30;let tri=0;
+export function lamps(scene,map,mat){const L=lampList(map).filter(l=>inBlock(l.x,l.z)),C=110,by={};for(const l of L)(by[Math.floor(l.x/C)+','+Math.floor(l.z/C)]||=[]).push(l);const N=near().map(pack),F=far().map(pack),m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),v=new THREE.Vector3(),sc=new THREE.Vector3(),D=30;let tri=0;
   const pane=new THREE.CylinderGeometry(.215*1.41,.125*1.41,.49,4,1,true).rotateY(Math.PI/4).translate(0,3.47,0);
   for(const k in by){const l=by[k],bb=new THREE.Box3();for(const e of l){bb.expandByPoint(v.set(e.x-1,e.y-1,e.z-1));bb.expandByPoint(v.set(e.x+1,e.y+10,e.z+1))}const S=bb.getBoundingSphere(new THREE.Sphere());
     // close by

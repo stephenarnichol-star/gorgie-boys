@@ -1,5 +1,6 @@
 // Street furniture, each piece where the survey of the city says it stands: signals, zebra beacons, bus stops, pillar boxes, benches, bins, racks, statues.
 // Everything in one 110 m square of town is baked into a single mesh, so a busy corner costs one draw call.
+import {inBlock,BLOCK} from './strip.js';
 import {numbers} from './trips.js';
 import {halts,plates,REGS,shapes as haltKit} from './halt.js';
 import * as THREE from 'three';
@@ -100,7 +101,7 @@ function bake(scene,mat,list,far,sd,noShadow){const C=110,by={};for(const e of l
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,4,true));g.setAttribute('color',new THREE.BufferAttribute(Cc,4,true));g.setAttribute('uv',new THREE.BufferAttribute(Uu,2));g.setAttribute('ph',new THREE.BufferAttribute(A,1));if(X)g.setIndex(new THREE.BufferAttribute(X,1));g.computeBoundingSphere();if(LITE)drop(g,1);
     const m=new THREE.Mesh(g,mat);m.castShadow=!noShadow;m.receiveShadow=true;m.matrixAutoUpdate=false;if(!noShadow){m.userData.sh=true;m.userData.sd=sd}scene.add(m);W.lod.push([m,far])}}
 export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x,z,l,w,yaw=0)=>W.cars.push({x,z,ux:Math.cos(yaw),uz:-Math.sin(yaw),l,w});
-  const put=(g,x,z,yaw=0,s=1,ph=0,y)=>A.push([typeof g==='string'?KIT[g]:g,x,y??H(x,z),z,yaw,s,ph]),fine=(x,z)=>cell(x,z)===0;
+  const put=(g,x,z,yaw=0,s=1,ph=0,y)=>inBlock(x,z)&&A.push([typeof g==='string'?KIT[g]:g,x,y??H(x,z),z,yaw,s,ph]),fine=(x,z)=>cell(x,z)===0;
   // ---- tram stops first: nothing else may stand on them
   if((map.rails||[]).some(r=>r.k==='tram'))halts(scene,map,{A,B,C,solid,pic,reg,KIT,lens:haltKit({KIT,G,J,box,cyl})});
   // ---- traffic lights

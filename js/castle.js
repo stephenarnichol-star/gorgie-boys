@@ -1,5 +1,6 @@
 // Edinburgh Castle, part one: the rock, the wards and the ramparts, cut from the public laser survey (tools/castle.py).
 // Close by it is the real thing, walk-in and walled; from across town a light copy stands on the same rock. The buildings are in keep.js.
+import {inBlock,BLOCK} from './strip.js';
 import * as THREE from 'three';
 import {W,H,MAT} from './world.js';
 import {gz,T as TILE} from './tile.js';
@@ -149,7 +150,7 @@ function walls(){const moon=CS(.300,.206,.128),fore=CS(.31,.213,.130,3),lowr=CS(
   rampart([[-31.55,24.7,114.86],[-30.45,23.2,114.86],[-31.25,16.25,114.86]],{i:-.6,o:.25,raw:1,c:gate,cap:.14,gates:[way(-30.85,19.9,1.35,3.1,108.55,1.3)]});
   wall(5,{c:fore});for(const k of[16,18,19,20])wall(k,{c:lowr});wall(43,{c:lowr,top:(x,z,y)=>Math.max(y,G(x-.2,z-1.3)+.95)});wall(42,{c:fore,top:134.35,gates:[way(-144.6,61.6,1.7,2.75,130.95,1.35)]});wall(36,{c:fore,from:.6,hi:135.4,gates:[way(-113.05,24.95,.95,2.45,131.0,.9)]});wall(32,{c:fore,top:134.8});rampart([[-84.3,59.9,133.7],[-80.2,66.6,133.7],[-75.6,75.2,133.7]],{i:-.25,o:.25,raw:1,c:fore,cap:.14});
   wall(14,{c:lowr});wall(15,{c:lowr,hi:121.7});wall(10,{c:lowr,from:20,hi:127.2});wall(11,{c:lowr,to:13.5,hi:123.2});wall(12,{c:lowr,hi:127.6});wall(24,{c:lowr,hi:118})}
-export async function castle(scene){if(!D)return;if(!D.near){distant(scene);return}
+export async function castle(scene){if(!D)return;if(BLOCK&&!inBlock(X0,Z0))return;if(!D.near){distant(scene);return}
   D.sink=(x,z)=>x>-128&&x<-111&&z>-.8&&z<28.5&&Math.min(...[[-125.2,1.2,-121.3,10.6],[-121.3,10.6,-113,21],[-113,21,-113.1,27]].map(([a,b,c,d])=>{const l=Math.hypot(c-a,d-b),t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/l/l));return Math.hypot(x-a-(c-a)*t,z-b-(d-b)*t)}))<1.25?.22:0;
   await ground(scene);kit(X0,Z0,null);tone(SUNNY);walls();keep();tone(null);W.castle.o=[X0,Z0];arms();D.X=D.Y=D.Z=D.I=null}
 /* ---------- leaded glass, and the carved arms ---------- */

@@ -1,4 +1,5 @@
 // Parked cars: "Generic passenger car pack" by Comrade1280 (CC BY 4.0), resprayed in everyday colours. One draw call per model per block.
+import {inBlock,BLOCK} from './strip.js';
 import {pic,pack,shape} from './pix.js';
 import * as THREE from 'three';
 import {dress,SIDE} from './render.js';
@@ -132,7 +133,7 @@ export function cars(scene,map){const R=rng(4),list=meta.map(()=>[]),pv=[],other
       const fl=R()<.5?s:-s;W.cars.push({x,z,ux:dx,uz:dz,l:sz[0]/2,w:meta[v].hw});list[v].push([x,z,Math.atan2(-dz*fl,dx*fl)+(R()-.5)*.05,paint(v,x,z)])}}}}
   // where each car sits, worked out once: a model, a slope, a colour
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),one=new THREE.Vector3(1,1,1),v3=new THREE.Vector3();
-  const all=[];list.forEach((l,v)=>l.forEach(c=>{const y=H(c[0],c[1])-(cell(c[0],c[1])===1?.12:0),fx=Math.cos(c[2]),fz=-Math.sin(c[2]),gr=(H(c[0]+fx,c[1]+fz)-H(c[0]-fx,c[1]-fz))/2,sx=-fz,sz=fx,gs=(H(c[0]+sx*.7,c[1]+sz*.7)-H(c[0]-sx*.7,c[1]-sz*.7))/1.4;/* nobody parks on a bank */if(Math.abs(gs)>.15||Math.abs(gr)>.21){const i=W.cars.findIndex(k=>k.x===c[0]&&k.z===c[1]);if(i>=0)W.cars.splice(i,1);return}e.set(-Math.atan(gs)*.8,c[2],Math.atan(gr),'YXZ');m.compose(v3.set(c[0],y,c[1]),q.setFromEuler(e),one);all.push({v,x:c[0],y,z:c[1],m:m.toArray(),c:c[3].map(k=>k*(.985+R()*.03)),s:[meta[v].size[0],meta[v].hb*2]})}));
+  const all=[];list.forEach((l,v)=>l.forEach(c=>{if(!inBlock(c[0],c[1]))return;const y=H(c[0],c[1])-(cell(c[0],c[1])===1?.12:0),fx=Math.cos(c[2]),fz=-Math.sin(c[2]),gr=(H(c[0]+fx,c[1]+fz)-H(c[0]-fx,c[1]-fz))/2,sx=-fz,sz=fx,gs=(H(c[0]+sx*.7,c[1]+sz*.7)-H(c[0]-sx*.7,c[1]-sz*.7))/1.4;/* nobody parks on a bank */if(Math.abs(gs)>.15||Math.abs(gr)>.21){const i=W.cars.findIndex(k=>k.x===c[0]&&k.z===c[1]);if(i>=0)W.cars.splice(i,1);return}e.set(-Math.atan(gs)*.8,c[2],Math.atan(gr),'YXZ');m.compose(v3.set(c[0],y,c[1]),q.setFromEuler(e),one);all.push({v,x:c[0],y,z:c[1],m:m.toArray(),c:c[3].map(k=>k*(.985+R()*.03)),s:[meta[v].size[0],meta[v].hb*2]})}));
   const F=new Fleet(scene,meta.map((_,v)=>all.filter(a=>a.v===v).length));
   // the dark pool under every parked car
   let pool;{const t=poolTex();pool=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),Math.max(1,all.length));const A=new THREE.Matrix4();for(const a of all){A.fromArray(a.m).multiply(m.makeTranslation(0,.012,0)).multiply(m.makeScale(a.s[0]*POOL[0],1,a.s[1]*POOL[1]));a.p=A.toArray()}pool.count=0;pool.frustumCulled=false;pool.renderOrder=1.5;pool.userData.noocc=1;scene.add(pool)}
