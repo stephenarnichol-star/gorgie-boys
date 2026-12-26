@@ -32,7 +32,7 @@ export const IN=[-385,445,-295,295];
 const {hypot}=Math;
 const oops=(what,e)=>console.error('side '+what,e&&e.stack||e);
 
-/* ---------- the save: one field, kept under SV.best so that save.js needs no change ---------- */
+/* ---------- the save: one field, kept under SV.best so that save.js needs no change. n: how often each was won, seen: those you have been asked to do ---------- */
 const mine=()=>{const b=SV.best||(SV.best={});return b.side||(b.side={n:{},best:{},r:0})};
 if(LIVE)Object.defineProperty(SV,'side',{get:mine,enumerable:false,configurable:true});
 
@@ -207,13 +207,13 @@ if(LIVE)TYPES.side={
   heart:(J,p,q,k)=>call(J,'heart',p,q,k)||false,painted:(J,p,q,s)=>call(J,'painted',p,q,s),spat:J=>call(J,'spat'),entered:(J,w)=>call(J,'entered',w),back:j=>j.from};
 export function done(J,o={}){
   if(!J||X.job!==J||J.outro)return;const j=J.g,K=KINDS[j.kind],s=SV.side;if(o.pay!==undefined)j.pay=paid(K,o.pay);if(o.banner)J.done=o.banner;J.outro=o;
-  s.n[K.id]=(s.n[K.id]||0)+1;s.r++;if(o.best!==undefined){const b=s.best[K.id];if(b===undefined||(o.low?o.best<b:o.best>b))s.best[K.id]=o.best}
+  s.n[K.id]=(s.n[K.id]||0)+1;s.r++;if(o.best!==undefined){const b=s.best[K.id],up=b===undefined||(o.low?o.best<b:o.best>b),a=figure(K.id,o.best),w=figure(K.id,b);if(up)s.best[K.id]=o.best;/* the end card has the old figure beside the new one */J.bl=b===undefined?`${a}. `:up?`${a}, yer best. It was ${w}. `:`${a}. Yer best is ${w}. `}
   delete SV.done[j.id];JB.win();delete SV.done[j.id];save();
   // the last word is filmed too: if whoever has it is not beside you, they are on the phone, somewhere
   const l=[].concat(o.line||[])[0],key=o.who||l&&l.by||j.who,by=o.npc||JB.who(key);OUT={J,o,key,t:1.4,n:!l||by&&by.p&&dist(by.x,by.z)<16?null:caller(key)};
   // the same giver has a different one next time
   if(j.form==='stand')renew(j)}
-export function fail(J,why){if(!J||X.job!==J)return;const j=J.g;JB.lose(why);if(j.form==='event')X.again=null}
+export function fail(J,why){if(!J||X.job!==J)return;const j=J.g;JB.lose(why);if(j.form==='event')JB.lapse()}
 // the closing shot: whoever has the last word, then the thing itself
 function outro(){
   const{J,o,key,n:ph}=OUT,j=J.g,K=KINDS[j.kind];let l=[].concat(o.line||[]).filter(Boolean);OUT=null;if(!l.length){late();return}
@@ -246,8 +246,8 @@ export function ring(v,label){X.ring=v>0?[v,'#ffd267',label]:null}
 let fresh=0,quiet=90,T1=0,last='',auto=!X.test,todo=null,fit=[],wait=null;const rung={};
 const seedOf=(K,x='')=>`${TILE.k}|${K.id}|${SV.side.n[K.id]||0}|${x}`;
 function planFor(K,spot,x){try{return K.plan?K.plan(D(),rng(seedOf(K,x)),spot):{}}catch(e){oops('plan '+K.id,e);return null}}
-// the first of a kind pays in full; after that half, as a story job does when you go again
-const paid=(K,v)=>Math.max(1,SV.side.n[K.id]?Math.ceil(v/2):Math.round(v));
+// every one of them pays in full, the tenth time as well as the first: it is a new street and new work
+const paid=(K,v)=>Math.max(1,Math.round(v));
 function desc(K,plan,xz,from){
   const v=(SV.side.n[K.id]||0)%2;let lines=[];if(K.form!=='event')try{lines=K.say?K.say(plan):LL(K.id,'offer'+(K.words['offer'+v]?v:0),plan)}catch(e){oops('say '+K.id,e)}
   return{id:'sd_'+K.id,t:'side',form:K.form,kind:K.id,who:WHO[K.who]?K.who:'tam',title:K.title,pay:paid(K,K.pay||8),xz,from,say:lines,plan,k:TILE.k,beats:opening(K,plan,lines,K.form==='call')}}
@@ -265,23 +265,23 @@ function setStands(){
   X.side=o}
 const stand=(K,s,p)=>{const f=safe(s.x+1.2,s.z+1,3)||[s.x+1.2,s.z+1],j=desc(K,p,[s.x,s.z],f);let b=j.beats;
   // jobs.js reads beats when you press Talk, and only then: that is the moment to make room for the camera
-  return Object.defineProperty(j,'beats',{enumerable:true,configurable:true,get(){roomFor(JB.who(j.who));return b},set(v){b=v}})};
+  return Object.defineProperty(j,'beats',{enumerable:true,configurable:true,get(){seen(K.id);roomFor(JB.who(j.who));return b},set(v){b=v}})};
 // roaming, with nothing going on
-const calm=()=>X.on&&!X.title&&!X.job&&!X.again&&!X.talk&&!X.shot&&!X.intro&&!W.room&&PL.down<=0&&!X.falling&&!X.leaving&&!X.quiet&&!X.chased&&!X.inCastle&&!X.hill&&!X.sten&&!X.trespass&&(PL.heat||0)<25&&!wanted()
+const calm=m=>(m||X.on)&&!X.title&&!X.job&&!X.again&&!X.talk&&!X.shot&&!X.intro&&!W.room&&PL.down<=0&&!X.falling&&!X.leaving&&!X.quiet&&!X.chased&&!X.inCastle&&!X.hill&&!X.sten&&!X.trespass&&(PL.heat||0)<25&&!wanted()
   &&!playing()&&!HUD.talking()&&!OUT&&!fans.some(f=>rival(f)&&(f.state==='chase'&&f.d<40||f.state==='spray'));
 // How long since anything was going on: a job, a film, words on the screen, a pub or a kirk. Nothing starts within a minute of the end of it, or
 // within twenty seconds of a chase, or while you are walking up to somebody who has a job for you
 let since=0;const PEACE=60,busy=()=>!!(X.title||!X.on||X.job||X.again||X.talk||X.shot||X.intro||X.skip||X.leaving||W.room||OUT||playing()||HUD.talking());
 function peace(dt){if(busy())since=0;else if(!HUD.M.on){since+=dt;if(X.chased||PL.down>0||fans.some(f=>f.state==='chase'&&f.d<40&&rival(f)))since=Math.min(since,PEACE-20)}}
 /* and nobody rings while you stand at a wall with the can up, or on the bike at speed */
-const free=()=>since>=PEACE&&calm()&&!(PL.mode==='can'&&PL.wall&&PL.wall.t<3.2)&&!(BK.on&&Math.abs(BK.v)>5)&&!JB.npcs.some(n=>!n.extra&&!n.hide&&n.d<6);
+const free=()=>!X.bells&&since>=PEACE&&calm()&&!(PL.mode==='can'&&PL.wall&&PL.wall.t<3.2)&&!(BK.on&&Math.abs(BK.v)>5)&&!JB.npcs.some(n=>!n.extra&&!n.hide&&n.d<6);
 // somebody in the story who has a word for you while something happens in the street is on the phone, and is seen
 const phoned=K=>K.form==='call'||K.form==='event'&&!PEOPLE[K.who]&&!!WHO[K.who];
 // the phone, or something happening in the street
 function ringUp(K,seed){
   const plan=planFor(K,{x:PL.x,z:PL.z},seed);if(!plan)return false;const from=safe(PL.x,PL.z,6)||[PL.x,PL.z],j=desc(K,plan,null,from);
   Object.defineProperty(j,'xz',{enumerable:true,get(){const n=JB.who(j.who);return n&&!n.extra?[n.x,n.z]:j.from}});wait={K,j,t:0,n:phoned(K)?caller(K.who):null};last=K.id;return true}
-function connect(){const{K,j,n}=wait;wait=null;bare(n,true);
+function connect(){const{K,j,n}=wait;wait=null;seen(K.id);bare(n,true);
   if(K.form==='call'){S.alert();const end=()=>shoo(n),no=()=>{end();refused()};
     say(j.who,j.id+'_say',j.say,{far:1,npc:n&&n.p?n:undefined,beats:j.beats,yes:()=>{end();nos=0;JB.start(j)},no,yesText:(K.ask||ASK.any)[0],noText:(K.ask||ASK.any)[1]});return}
   const off=()=>shoo(n),A=n&&n.p?n:undefined;
@@ -299,7 +299,7 @@ const ASK={sweep:['Get oot o\u2019 sight','Ma hands are clean'],mate:['On my way
 let nos=0;const refused=()=>{nos=Math.min(nos+1,4);quiet=Math.max(quiet,180+nos*90)};
 export function tick(dt){
   if(OUT&&!X.talk&&!X.intro&&!HUD.talking()&&X.on&&(OUT.t-=dt)<=0&&(!OUT.n||OUT.n.p||OUT.t<-8)){if(X.job)OUT=null;else outro()}
-  if(X.again&&X.again.j.form==='event')X.again=null;
+  if(X.again&&X.again.j.form==='event')JB.lapse();
   // whoever is ringing is waited for, face and all; if anything else begins first, or they never come, it was a wrong number
   if(wait){wait.t+=dt;if(!calm()||phoned(wait.K)&&wait.t>12){shoo(wait.n);wait=null;quiet=Math.max(quiet,30)}else if(phoned(wait.K)?wait.n&&wait.n.p&&wait.t>.4:!wait.n||wait.t>.4)connect()}
   if((T1+=dt)<1)return;T1=0;
@@ -311,6 +311,21 @@ export function tick(dt){
   const l=Object.values(KINDS).filter(K=>K.form!=='stand'&&K.id!==last).map(K=>[(rung[K.id]||0)+Math.random()*.9,K]).sort((a,b)=>a[0]-b[0]).slice(0,3);
   for(const[,K]of l){if(!body(K.who)){soon=1;continue}const ok=ringUp(K,Math.floor(Math.random()*1e6));rung[K.id]=(rung[K.id]||0)+(ok?1:.5);if(ok)return}
   if(soon)quiet=5}                                             // somebody's body is on its way: ask again in a moment
+
+/* ---------- on the page of jobs, under the story ---------- */
+const seen=id=>{const s=SV.side;(s.seen||(s.seen={}))[id]=1},found=id=>!!(SV.side.n[id]||SV.side.seen&&SV.side.seen[id]);
+// what the figure in SV.side.best is a figure of
+const UNIT={photo:v=>`${v}%`,escort:v=>`${v} of 10`,supper:v=>`${v}% hot`,pie:v=>`${v}% left`,sprint:v=>`${v} m ahead`},figure=(id,v)=>v===undefined?'':UNIT[id]?UNIT[id](v):String(v),stood=K=>K.form==='stand'&&(X.side||[]).find(j=>j.kind===K.id);
+// one not met yet is there in grey, and says how it finds you
+const HOW={stand:'Somebody oot in the streets has this one.',call:'Yer phone will ring wi\u2019 this one.',event:'Ye\u2019ll come across this one.'};
+if(LIVE)Object.assign(JB.SIDE9,{list:()=>Object.values(KINDS).map(K=>{const n=SV.side.n[K.id]||0;return{id:'sd_'+K.id,title:K.title,sub:WHO[K.who]&&K.form!=='event'?WHO[K.who][0]:'Oot in the street',done:n>0,far:!found(K.id),here:!!stood(K),best:figure(K.id,SV.side.best[K.id])||(n>1?`${n} times`:''),pay:K.pay||8,n}}).sort((a,b)=>a.far-b.far),
+  go(id){const K=KINDS[id.slice(3)];if(!K)return'';if(!found(K.id))return HOW[K.form];const j=stood(K);
+    // met, but never won: whoever has it is stood in this part of town, and that is where you are sent
+    if(j&&!SV.side.n[K.id]){JB.showMe(j);return''}
+    if(K.form==='stand'){let t=0;const t0=performance.now();JB.leaveMenu();JB.bring(()=>{const j=stood(K);if(j)return j;/* whoever it is has to have a body: theirs if it comes in time, and then the nearest to it */if(!body(K.who,performance.now()-t0>4000))return null;
+        let s=null,p=null;for(;t<4&&!p;t++){s=K.spot(D(),rng(seedOf(K,'go'+t)));p=s&&planFor(K,s,'go'+t)}if(!p)return false;const was=PEOPLE[K.who]&&JB.who(K.who);if(was)was.remove();X.side=(X.side||[]).filter(q=>q.who!==K.who);const q=stand(K,s,p);X.side.push(q);return q},K.title,figure(K.id,SV.side.best[K.id]));return''}
+    // the phone goes, or it happens in the street, a moment after the page is shut
+    if(wait)return'Yer phone\u2019s aboot tae ring.';JB.lapse();if(!calm(1))return'No the now. You\u2019re busy.';body(K.who,1);if(!ringUp(K,'go'+Math.floor(Math.random()*1e6)))return'There\u2019s nae place for it in this part of toon.';JB.leaveMenu();return''}});
 
 /* ---------- handles for a test page ---------- */
 if(LIVE&&Q.has('test'))queueMicrotask(function put(){if(!X.G||!X.G.JB){setTimeout(put,200);return}X.G.SD={

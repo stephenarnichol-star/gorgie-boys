@@ -10,7 +10,7 @@ const PI=Math.PI,S2=[-1,1];
 // shopfronts and boards go into the street's own meshes, with the street's own paint and lettering
 const town=f=>{const g=W.grab;W.grab=null;try{f()}finally{W.grab=g}};
 // a painted board on a wall, from the town's own sheet of signs
-const board=(x,y,w,h,v,d)=>{if(!D)return;const uv=shopSign({s:'',st:'s',x:'',bg:'#0c0c0d',fg:'#dcb75e',...d},w,h,R),m=P(x,y,v);town(()=>mb('sign',m[0],m[2]).quad(P(x-w/2,y,v),P(x+w/2,y,v),P(x+w/2,y+h,v),P(x-w/2,y+h,v),N(0,0,1),[uv[0],uv[1],uv[2],uv[1],uv[2],uv[3],uv[0],uv[3]],[1,1,1]))};
+const board=(x,y,w,h,v,d)=>{if(!D)return;const m=P(x,y,v),uv=shopSign({s:'',st:'s',x:'',bg:'#0c0c0d',fg:'#dcb75e',...d},w,h,R,m[0],m[2]);town(()=>mb('sign',m[0],m[2]).quad(P(x-w/2,y,v),P(x+w/2,y,v),P(x+w/2,y+h,v),P(x-w/2,y+h,v),N(0,0,1),[uv[0],uv[1],uv[2],uv[1],uv[2],uv[3],uv[0],uv[3]],[1,1,1]))};
 // the shops the map knows along a wall drawn with elev(), built by the same hand as the rest of the street: my = [[kind, name, metres from the left]...], y0 and y1 where they end above
 const shopRun=(Lw,y0,y1,my,o={})=>{if(!D){farwall(Lw,o.dn??-2,y1,o.col||ash([.2,.17,.13],6),[win(Lw/2,.3,Lw*.86,y0-.9,'sash')]);return}town(()=>{const a=P(0,0,0),b=P(Lw/2,0,.4),K=townkit(a[0],a[2],F.ux,F.uz,F.vx,F.vz,b[0],b[2],0,o.trim||[.42,.36,.28],R,null,0),e={L:Lw,bx:a[0],bz:a[2],nx:F.vx,nz:F.vz,dx:F.ux,dz:F.uz,mx:b[0],mz:b[2],uo:0,trim:o.trim||[.42,.36,.28],R,mat:'wall',col:o.col||ash([.2,.17,.13],6),mine:my.map(q=>({kind:q[0],n:q[1],u:q[2]})),sk:o.sk??'mile',wr:{zone:'old'}};
   shops({},e,{K,yb:F.y+y0,yt:F.y+y1,low:F.y+(o.dn??-2),gAt:(s,q=.5)=>{const p=K.P(s,0,q);return H(p[0],p[2])},ww:1.1,kind:2})})};

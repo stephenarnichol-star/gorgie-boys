@@ -47,8 +47,9 @@ export const cabWord=()=>SV.quid<CAB?'Cab, on Shug':`Cab, \u00a3${CAB}`;
 export function cabTo(gx,gz,n){if(X.job)return false;pay(CAB);S.coin();if(ride1)ride1.hail=0;to(gx,gz,{n,word:'Out the cab'});return true}
 export const pay4=()=>{pay(CAB);S.coin();if(ride1)ride1.hail=0};
 /* ---------- your own mark ---------- */
-export function mark(gx,gz,n){SV.pin=n?[Math.round(gx),Math.round(gz),n]:null;save()}
-export const pin=()=>SV.pin?{x:SV.pin[0]-TILE.o[0],z:SV.pin[1]-TILE.o[1],y:2.2,label:SV.pin[2],main:1,pin:1}:null;
+// (id: the job it was set for, from the page of jobs)
+export function mark(gx,gz,n,id){SV.pin=n?[Math.round(gx),Math.round(gz),n,...(id?[id]:[])]:null;save()}
+export const pin=()=>SV.pin?{x:SV.pin[0]-TILE.o[0],z:SV.pin[1]-TILE.o[1],y:2.2,label:SV.pin[2],main:1,pin:1,id:SV.pin[3]}:null;
 /* ---------- every frame ---------- */
 export function tick(dt){if((st-=dt)<0){st=.2;look();const p=pin();if(p&&Math.hypot(p.x-PL.x,p.z-PL.z)<7){mark();S.pick()}
     // the guide on the open-top bus never stops talking, and cabbies have views

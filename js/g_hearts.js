@@ -3,7 +3,7 @@
 import {SV, THINGS} from './save.js';
 import {X} from './state.js';
 import {register, sheetsAt, px, sheetInfo} from './designs.js';
-import {art, coat, puff, small, PAINT} from './heartart.js';
+import {art, coat, puff, flood, small, PAINT} from './heartart.js';
 import * as P from './paint.js';
 
 // silver and pink are in the shop before every part of the game knows them as a colour
@@ -13,13 +13,14 @@ for (const k in PAINT) P.COL[k] ??= PAINT[k];
 const sold = id => THINGS.some(t => t[0] === id && t[4] === 'paint'), LETTER = {white: 'w', gold: 'g', silver: 's', pink: 'p'}, paints = () => Object.keys(LETTER).filter(sold);
 export const has = () => Object.keys(LETTER).filter(k => SV.own[k]).map(k => LETTER[k]).join('');
 const tin = id => ({need: LETTER[id], off: () => !sold(id), lock: () => { if (SV.own[id]) return ''; const t = THINGS.find(q => q[0] === id); return `With ${id} paint${t ? `, \u00a3${t[3]} in the Kit` : ''}`; }});
-const streets = n => ({lock: () => SV.hearts.length >= n ? '' : `Claim ${n} streets`}), free = {lock: () => ''};
+// once open it stays open, whatever they take back off you
+const streets = (n, id) => ({lock: () => SV.hearts.length >= n || SV.kinds && SV.kinds[id] ? '' : `Claim ${n} streets`}), free = {lock: () => ''};
 const most = () => Math.min(3, paints().length), all = {need: 'wgsp', off: () => paints().length < 2, lock: () => has().length >= most() ? '' : `With any ${most()} paints from the Kit`};
 
 // The place in the list is what the save keeps: add at the end, never in between
 const HEARTS = [
   {art: 'midlothian', name: 'Heart of Midlothian', pay: 3, said: 'The Heart of Midlothian, stone for stone.', ...free},
-  {art: 'solid', name: 'Cut stone heart', pay: 2, said: 'Cut like a jewel.', ...streets(4)},
+  {art: 'solid', name: 'Cut stone heart', pay: 2, said: 'Cut like a jewel.', ...streets(4, 'hearts1')},
   {art: 'ribbon', name: 'Ribbon heart', pay: 3, said: 'Heart and ribbon up.', ...tin('white')},
   {art: 'tartan', name: 'Tartan heart', pay: 3, said: 'Tartan up. Yer granny would greet.', ...tin('white')},
   {art: 'crowned', name: 'Crowned heart', pay: 4, said: 'Crown on it. Quite right.', ...tin('gold')},
@@ -28,10 +29,10 @@ const HEARTS = [
   {art: 'rainbow', name: 'Every colour heart', pay: 5, said: 'Every colour ye own. Belter.', ...all},
 ];
 const TAGS = [
-  {art: 'jambos', name: 'Jambos', pay: 2, said: 'Jambos up, wi\u2019 a heart in it.', ...streets(2)},
-  {art: 'gorgie', name: 'Gorgie', pay: 3, said: 'Gorgie in gold.', ...tin('gold')},
-  {art: 'hearts', name: 'Hearts', pay: 3, said: 'Hearts in silver. That shines.', ...tin('silver')},
-  {art: 'boys', name: 'Boys', pay: 3, said: 'Boys, in pink. Pure class.', ...tin('pink')},
+  {art: 'jambos', name: 'Jambos tag', pay: 2, said: 'Jambos up, wi\u2019 a heart in it.', ...streets(2, 'htag0')},
+  {art: 'gorgie', name: 'Gorgie tag', pay: 3, said: 'Gorgie in gold.', ...tin('gold')},
+  {art: 'hearts', name: 'Hearts tag', pay: 3, said: 'Hearts in silver. That shines.', ...tin('silver')},
+  {art: 'boys', name: 'Boys tag', pay: 3, said: 'Boys, in pink. Pure class.', ...tin('pink')},
 ];
 
 /* ---------- the plan and the paint ---------- */
@@ -51,11 +52,28 @@ function paint(job, stage, i0, i1) {
       if (!puff(m, X0, Y0, flow, N, (at, v, c) => { p.put(at, v, c); if (film[at] > THICK) film[at] = THICK; }, box)) continue;      // ten coats are not ten coats thick: it is a wall, not a cake
       p.wetT = 26; p.last = job.team || 'hearts'; p.mark(box[0], box[1], box[2], box[3]);
     }
-    for (const r of a.runs) if (i === Math.floor(r.t * (D.length - 1))) for (const p of sheetsAt(job, r.x, r.y, .01)) {
-      const [X1, Y1] = px(p, job, r.x, r.y); p.wake(); p.wetT = 26; p.last = job.team || 'hearts'; p.dr.push({x: X1, y: Y1, m: r.m * K / 295, v: 0, c: r.c, age: 0, ph: (job.seed & 63) / 7 + r.x * 9});
-    }
+    for (const r of a.runs) if (i === Math.floor(r.t * (D.length - 1))) for (const p of sheetsAt(job, r.x, r.y, .01)) drip(job, p, r, K);
   }
   if (i1 >= D.length) hands.delete(job);
+}
+
+// Put back as it was: a small square of one coat a call, sheet by sheet; false once it is all there
+function whole(job) {
+  const a = job.plan.art, {N, K} = sheetInfo(), w = job.whole ||= {p: 0, li: 0, n: 0, m: null}, p = job.sheets[w.p];
+  if (!p) return false;
+  if (w.li >= a.layers.length) {
+    for (const r of a.runs) if (sheetsAt(job, r.x, r.y, .01).includes(p)) drip(job, p, r, K);
+    w.p++; w.li = 0; return true;
+  }
+  if (!w.m) { const [cx, cy] = px(p, job, 0, 0); w.m = coat(a, w.li, N, K, cx, cy, job.seed & 0xffff); w.n = 0; p.wake(); p.first([18, 14, 16]); }
+  if (w.n >= w.m.nx * Math.ceil(w.m.h / 64)) { w.m = null; w.li++; return true; }
+  const {film} = p, b = flood(w.m, w.n++, N, (at, v, c) => { p.put(at, v, c); if (film[at] > THICK) film[at] = THICK; });
+  if (b) { p.wetT = 26; p.last = 'hearts'; p.mark(b[0], b[1], b[2], b[3]); }
+  return true;
+}
+function drip(job, p, r, K) {
+  const [X1, Y1] = px(p, job, r.x, r.y); p.wake(); p.wetT = 26; p.last = job.team || 'hearts';
+  p.dr.push({x: X1, y: Y1, m: r.m * K / 295, v: 0, c: r.c, age: 0, ph: (job.seed & 63) / 7 + r.x * 9});
 }
 
 /* ---------- the wee pictures on the card ---------- */
@@ -67,7 +85,7 @@ function shot(L, i, make) {
   c.getContext('2d').putImageData(new ImageData(q.d, q.w, q.h), 0, 0); shots.set(l.art, {k, c}); return c;
 }
 
-const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, ...o,
+const kind = (o, L) => register({w: 1.8, h: 1.7, sizes: [1, .84, .7], heat: 8, pay: 5, claim: 1, where: 'wall', has, looks: L, shot: (i, make) => shot(L, i, make), plan: plan(L), paint, whole, ...o,
   lock: () => L.some(l => !l.lock()) ? '' : L[0].lock()});
 kind({
   id: 'hearts', name: 'Fancy heart', words: 'Takes the street, as any heart does', T: 5.5, cost: 34,

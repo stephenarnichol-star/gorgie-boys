@@ -53,7 +53,7 @@ export class Veil{
         // standing in it or right against it
         if(d<m+1.2){s.hid[i]=0;s.at[i]=this.trip;continue}
         gl.uniform3f(this.lc,(X[q]+X[q+1])/2,(X[q+2]+X[q+3])/2,(X[q+4]+X[q+5])/2);gl.uniform3f(this.ls,X[q+1]-X[q]+m*2,X[q+3]-X[q+2]+m*2,X[q+5]-X[q+4]+m*2);
-        const w=this.free.pop()||gl.createQuery();gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
+        const w=this.free.pop()||gl.createQuery();if(!w)continue;gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);
         s.pend[i]=1;this.fly.push({q:w,k:kk,i,trip:this.trip,turn:this.turn,gen:this.gen,cut:this.edge((X[q]+X[q+1])/2,(X[q+2]+X[q+3])/2,(X[q+4]+X[q+5])/2,(X[q+1]-X[q])/2+m,(X[q+3]-X[q+2])/2+m,(X[q+5]-X[q+4])/2+m)});left--;this.asked++}}
     // every so often a small box in plain sight, an arm's length off, just to hear that it can be seen
     if(this.f%24===0){const e=this.main.matrixWorld.elements,w=this.free.pop()||gl.createQuery();gl.uniform3f(this.lc,E.x-e[8]*.45,E.y-e[9]*.45,E.z-e[10]*.45);gl.uniform3f(this.ls,.3,.3,.3);gl.beginQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE,w);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0);gl.endQuery(gl.ANY_SAMPLES_PASSED_CONSERVATIVE);this.fly.push({q:w,k:2})}

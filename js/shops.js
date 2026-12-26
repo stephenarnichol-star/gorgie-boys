@@ -3,7 +3,8 @@
 // styles: b bold sans, c condensed, s serif, i italic script, w wide, l light. extras: t tiled front, d shutter down, p projecting sign
 import {LITE} from './pix.js';
 import {pubName} from './pubdata.js';
-import {T as TILE} from './tile.js';
+import {T as TILE,CORE} from './tile.js';
+import {PACKED} from './bricks.js';
 const S={
 'Hibernian FC Club':['The Hibee Shop','Scarves  Shirts  Regret','#0a6b3a','#ffffff','#075029','b'],'Hibernian FC Ticket':['Tickets','','#0a6b3a','#ffffff','#075029','l'],
 'Continental Food':['Continental Foods','Fresh fruit & veg  Off licence','#7c1330','#f6e9d2','#6e1029','s','p'],'Cake Box':['The Cake Boxx','Egg free cream cakes','#4a1d63','#ffffff','#3c1652','b'],'Polska Masarnia':['Polska Masarnia No. 1','Polish butcher & deli','#b3151f','#ffffff','#e4e0d8','b'],'Floxzee':['Floxy\'s Hair','Coffee & braids','#151515','#e7b7c9','#151515','i'],'20:20':['20/20 Eyes','Opticians','#ffffff','#14406e','#14406e','l'],'Chippy Junction':['The Chippy Junction','Fish & chips  Pizza  Kebabs','#1b3f94','#ffe14a','#17357d','b','t'],'Presko':['Presco','Coffee & kitchen','#23302b','#efe5cf','#23302b','l'],
@@ -150,11 +151,11 @@ const FONT={b:'700 S "Trebuchet MS",Arial',c:'700 S "Arial Narrow",Impact,Arial'
 // all the boards of a district share one sheet, four across; it grows as they are painted and goes to the chip no longer than it has to be
 export const ROWS=112,COLS=5,CAP=ROWS*COLS,PX=LITE?.5:.75;let cv,cx,rows=0,n=0;const done=new Map();
 const leaf=r=>{const c=document.createElement('canvas');c.width=1024*PX*COLS;c.height=96*PX*r;return[c,c.getContext('2d',{alpha:false})]},room=r=>{if(r<=rows)return;const q=Math.min(ROWS,Math.max(r,rows*2,24)),[c,x]=leaf(q);if(cv){x.drawImage(cv,0,0);cv.width=1}x.scale(PX,PX);cv=c;cx=x;rows=q};
-export const signSheet=()=>{const r=Math.max(1,Math.ceil(Math.min(n,CAP)/COLS)),[c,x]=leaf(r);if(cv){x.drawImage(cv,0,0);cv.width=1}cv=cx=null;rows=0;return[c,ROWS/r]};
+export const signSheet=()=>{if(PACKED)for(const e of done.values())e.q=null;const r=Math.max(1,Math.ceil(Math.min(PACKED?took:n,CAP)/COLS)),[c,x]=leaf(r);if(cv){x.drawImage(cv,0,0);cv.width=1}cv=cx=null;rows=0;return[c,ROWS/r]};
 // one fascia board, w by h metres, printed into the shared sheet. The little signs that hang over the pavement go four to a place.
 // A full sheet never starts again from the top: that put the last boards of a busy district over the doors of its first shops.
 let hang=0,at=0;
-export function shopSign(d,w,h,R){const sm=w<1,nm=d.n+'|'+(d.s||''),key=nm+(sm?'|hang':'');if(done.has(key))return done.get(key);
+export function shopSign(d,w,h,R,x,z){if(PACKED)return small(d,w,h,R,x!==undefined&&Math.hypot(Math.max(0,CORE[0]-x,x-CORE[1]),Math.max(0,CORE[2]-z,z-CORE[3]))>25);const sm=w<1,nm=d.n+'|'+(d.s||''),key=nm+(sm?'|hang':'');if(done.has(key))return done.get(key);
   if(n>=CAP&&!(sm&&hang%4)){const a=[...done.values()];return done.get(nm)||a[hs(nm)%a.length]}
   let i,u=0;if(sm){u=hang++%4;if(!u)at=n++;i=at}else i=n++;
   room(Math.floor(i/COLS)+1);const CW=sm?256:1024,X=(i%COLS)*1024+u*256,Y=Math.floor(i/COLS)*96,c=cx,k=(CW/96)/(w/h);c.save();c.beginPath();c.rect(X,Y,CW,96);c.clip();c.fillStyle=d.bg;c.fillRect(X,Y,CW,96);
@@ -163,6 +164,21 @@ export function shopSign(d,w,h,R){const sm=w<1,nm=d.n+'|'+(d.s||''),key=nm+(sm?'
   c.translate(X+CW/2,Y);c.scale(k,1);const max=(CW*.9375)/k;c.textAlign='center';c.textBaseline='middle';c.fillStyle=d.fg;const big=d.s?50:60;c.font=FONT[d.st].replace('S',big+'px');c.shadowColor='rgba(0,0,0,.35)';c.shadowOffsetX=c.shadowOffsetY=2;c.fillText(d.n,0,d.s?38:50,max);c.shadowColor='transparent';if(d.s){c.font='500 19px "Segoe UI",Arial';c.fillText(d.s,0,77,max)}c.restore();
   for(let j=0;j<46;j++){c.fillStyle=`rgba(24,18,12,${R()*(sm?.05:.13)})`;c.fillRect(X+R()*(CW-4),Y+R()*30,1+R()*2.5,14+R()*70)}
   const ro=Math.floor(i/COLS),W=1024*COLS,uv=[X/W+.0006,1-(ro+1)/ROWS+.0004,(X+CW)/W-.0006,1-ro/ROWS-.0004];done.set(key,uv);return uv}
+// On the phone a board that nobody can come nearer to than 25 m is painted at half its width and height, four to a place (or eight of the little ones):
+// from there it still has more dots than the screen gives it. Which names
+// there are, how many places the town thinks it has used and every draw of the dice are the same as above, so nothing else in the street changes
+let took=0;const OPENED={};const seat=(k,per)=>{const q=OPENED[k]||=[0,per];if(q[1]>=per){if(took>=CAP)return null;q[0]=took++;q[1]=0}return[q[0],q[1]++]};
+function small(d,w,h,R,far){const sm=w<1,nm=d.n+'|'+(d.s||''),key=nm+(sm?'|hang':'');let e=done.get(key);
+  if(!e){if(n>=CAP&&!(sm&&hang%4)){const a=[...done.values()];e=done.get(nm)||a[hs(nm)%a.length]}
+    else{if(!sm||!(hang++%4))n++;const q=new Float32Array(231);q[0]=d.st!=='l'&&d.st!=='w'&&w<8&&R()<.35?1:0;for(let i=1;i<231;i++)q[i]=R();done.set(key,e={d,w,h,sm,q})}}
+  if(e.uv)return e.uv;if(far&&e.fuv)return e.fuv;
+  const S=far?.5:1,at=seat((e.sm?'h':'b')+(far?'f':''),far?e.sm?8:4:e.sm?4:1);if(!at){for(const o of[e,...done.values()])if(o.fuv||o.uv)return o.fuv||o.uv}const[i,u]=at,CW=e.sm?256:1024,X=(i%COLS)*1024+(e.sm?u%(far?8:4)*256*S:(u&1)*512),Y=Math.floor(i/COLS)*96+(far&&!e.sm?(u>>1)*48:0),W=1024*COLS,H=96*ROWS;
+  room(Math.floor(i/COLS)+1);const c=cx,D=e.d,k=(CW/96)/(e.w/e.h),q=e.q;c.save();c.beginPath();c.rect(X,Y,CW*S,96*S);c.clip();c.translate(X,Y);c.scale(S,S);c.fillStyle=D.bg;c.fillRect(0,0,CW,96);
+  const g=c.createLinearGradient(0,0,0,96);g.addColorStop(0,'rgba(0,0,0,.30)');g.addColorStop(.16,'rgba(0,0,0,.02)');g.addColorStop(.6,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(0,0,0,.16)');c.fillStyle=g;c.fillRect(0,0,CW,96);
+  if(q[0]){c.strokeStyle=D.fg;c.globalAlpha=.55;c.lineWidth=3;c.strokeRect(9*k,8,CW-18*k,80);c.globalAlpha=1}
+  c.save();c.translate(CW/2,0);c.scale(k,1);const max=(CW*.9375)/k,big=D.s?50:60;c.textAlign='center';c.textBaseline='middle';c.fillStyle=D.fg;c.font=FONT[D.st].replace('S',big+'px');c.shadowColor='rgba(0,0,0,.35)';c.shadowOffsetX=c.shadowOffsetY=2*S;c.fillText(D.n,0,D.s?38:50,max);c.shadowColor='transparent';if(D.s){c.font='500 19px "Segoe UI",Arial';c.fillText(D.s,0,77,max)}c.restore();
+  for(let j=1;j<231;j+=5){c.fillStyle=`rgba(24,18,12,${q[j]*(e.sm?.05:.13)})`;c.fillRect(q[j+1]*(CW-4),q[j+2]*30,1+q[j+3]*2.5,14+q[j+4]*70)}c.restore();
+  const uv=[X/W+.0006*S,1-(Y+96*S)/H+.0004*S,(X+CW*S)/W-.0006*S,1-Y/H-.0004*S];if(far)e.fuv=uv;else e.uv=uv;return uv}
 // is there still a place for a sign over the pavement? The last two hundred are kept for the boards themselves
 export const spare=d=>done.has(d.n+'|'+(d.s||'')+'|hang')||n<CAP-280;
 export const boards=()=>n;

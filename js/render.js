@@ -32,7 +32,11 @@ export async function sky(renderer,scene){
   dome.frustumCulled=false;dome.renderOrder=.5;dome.matrixAutoUpdate=false;dome.userData.noocc=1;scene.userData.dome=dome;scene.add(dome);
   const fog=new THREE.Color(...SKY.haze);scene.fog=new THREE.FogExp2(fog,.0017);
   return{rot,fog}}
-const SKYF=`uniform sampler2D skyT;uniform vec4 skyK;vec3 skyAt(vec3 d,float l){float y=asin(clamp(d.y,-.12,1.))*.31830989+.5;vec3 s=textureLod(skyT,vec2(atan(d.z,d.x)*.15915494+.5+skyK.x,(y-skyK.y)*skyK.z),l).rgb*skyK.w;float b=smoothstep(.02,.22,(s.b-s.r)/max(s.b,.01));vec3 k=max(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,1.32),0.)*.80;float q=(k.g-k.r)/max(k.b-k.r,1e-3);k.g-=(k.b-k.r)*max(q-.52,0.)*.9;k.r*=1.-.10*smoothstep(.52,.8,q);return mix(s,k,b);}
+// DUSK: what the light that comes off the walls goes by. 1 all day; at the bells (js/bells.js) the sky is turned down, and the street lamps keep up some of it. beam: the floodlights on the Castle, which are on only then
+const SKYF=`uniform sampler2D skyT;uniform vec4 skyK,flood;
+#define DUSK min(1.,sqrt(skyK.w*.32265))
+vec3 beam(vec3 p,vec3 n){if(skyK.w>1.)return vec3(0.);vec2 c=(p.xz-flood.xy)*flood.zw;return vec3(1.,.66,.36)*(1.-DUSK)*(1.-smoothstep(.72,1.,dot(c,c)))*smoothstep(90.,106.,p.y)*(1.-.75*abs(n.y));}
+vec3 skyAt(vec3 d,float l){float y=asin(clamp(d.y,-.12,1.))*.31830989+.5;vec3 s=textureLod(skyT,vec2(atan(d.z,d.x)*.15915494+.5+skyK.x,(y-skyK.y)*skyK.z),l).rgb*skyK.w;float b=smoothstep(.02,.22,(s.b-s.r)/max(s.b,.01));vec3 k=max(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,1.32),0.)*.80;float q=(k.g-k.r)/max(k.b-k.r,1e-3);k.g-=(k.b-k.r)*max(q-.52,0.)*.9;k.r*=1.-.10*smoothstep(.52,.8,q);return mix(s,k,b);}
 `;
 // what a pane of glass or a polished car sees: the front across the street, in sun or in shade, with the sky above its roof
 const ACROSS=()=>`float pane_(float x,float w,float f){return clamp((min(x+.5*f,w)-max(x-.5*f,-w))/f,0.,1.);}
@@ -45,9 +49,9 @@ vec3 across(vec3 r,vec3 n,float D,float h,float q){float k=D/max(dot(r,n),.05),y
   // the shops along the bottom: dark glass under a band of paint
   float sh=1.-smoothstep(3.75-fy*.5,3.75+fy*.5,y);vec3 fa=mix(vec3(.05,.055,.07),vec3(.17,.05,.04),step(.6,b2))*(.5+lit);fa=mix(vec3(.030,.032,.036)*(1.+lit),fa,pane_(y-3.3,.33,fy));fa=mix(fa,wl*.8,1.-pane_(mod(u,5.65)-2.82,2.35,fx));c=mix(c,fa,sh*step(b,.8));
   c=mix(vec3(.052,.054,.058)*(1.+1.6*lit),c,smoothstep(-.1-fy*.5,.05+fy*.5,y));c=mix(c,vec3(.42,.47,.54),1.-exp(-k*.0024));
-  return mix(c,skyAt(r,2.5),smoothstep(-.25-fy*.5,.25+fy*.5,y-top));}
+  return mix(c*DUSK,skyAt(r,2.5),smoothstep(-.25-fy*.5,.25+fy*.5,y-top));}
 `;
-export const U={...SU,held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vector4()},openMap:{value:null},hgt:{value:null},gb:{value:new THREE.Vector4()},time:{value:0},sootMap:{value:null},dirMap:{value:null},rooms:{value:null},goods:{value:null},macro:{value:null},crackMap:{value:null}};
+export const U={...SU,flood:{value:new THREE.Vector4(1e6,1e6,1,1)},held:{value:1},skyT:{value:null},skyK:{value:new THREE.Vector4()},openMap:{value:null},hgt:{value:null},gb:{value:new THREE.Vector4()},time:{value:0},sootMap:{value:null},dirMap:{value:null},rooms:{value:null},goods:{value:null},macro:{value:null},crackMap:{value:null}};
 // which way a vehicle's flank faces: for what its paint and glass reflect
 export const SIDE={v:'varying vec3 vSd;',b:'vSd=vec3(0.,0.,1.);\n#ifdef USE_INSTANCING\nvSd=mat3(instanceMatrix)*vSd;\n#endif\nvSd=mat3(modelMatrix)*vSd;'};
 let csm;
@@ -81,7 +85,7 @@ export function dress(m,o={}){if(m.side===0)m.shadowSide=o.solid?null:2;
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+(o.emissive||''))
       .replace('#include <aomap_fragment>',`#include <aomap_fragment>
       {float op=openAt(),up_=clamp(normalize(vWn).y,0.,1.);reflectedLight.indirectDiffuse*=mix(.72,1.28,op)*mix(vec3(1.26,1.14,.98),vec3(1.24,1.0,.74),up_);
-       reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.25,.206,.165)*mix(.45,1.,1.-abs(normalize(vWn).y))*((1.-op)+.9*smoothstep(-.1,.7,dot(normalize(vWn),BACK)));reflectedLight.indirectSpecular*=mix(.1,1.,op*op);`+(o.spec||'')+`}`);
+       reflectedLight.indirectDiffuse+=diffuseColor.rgb*DUSK*vec3(.25,.206,.165)*mix(.45,1.,1.-abs(normalize(vWn).y))*((1.-op)+.9*smoothstep(-.1,.7,dot(normalize(vWn),BACK)))+diffuseColor.rgb*beam(vWp,normalize(vWn))*.62;reflectedLight.indirectSpecular*=mix(.1,1.,op*op);`+(o.spec||'')+`}`);
     s.fragmentShader=f.replace(/BACK/g,`vec3(${(-SUN.x).toFixed(4)},0.,${(-SUN.z).toFixed(4)})`)};
   m.customProgramCacheKey=()=>(o.key||'std')+(o.csm===false?'n':o.csm||'');return m}
 export const SOOT=`{vec2 q=vec2(vWp.x+vWp.z,vWp.y);vec3 big=textureLod(sootMap,q/23.,5.5-LV).rgb;float l=dot(big,vec3(.33));

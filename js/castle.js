@@ -10,6 +10,7 @@ import {keep} from './keep.js';
 import {arms} from './arms.js';
 import {wc0} from './stone.js';
 import {squares} from './civic.js';
+import {sentOff} from './bricks.js';
 export const ROCK=[2215-128,-1158+34];
 const O=[2215,-1158],NEAR=new Set(['castle','2_-2','2_-1','3_-2','3_-1']);
 let D=null,X0=0,Z0=0,E=[];
@@ -98,7 +99,7 @@ const PAINT=`{vec2 P=vWp.xz,A=dFdx(P),B=dFdy(P),q=P-cgB.xy;vec4 w=texture2D(cgC,
   diffuseColor.rgb=c;cgN=n;}`;
 async function ground(scene){const N=SMALL?512:1024,L=5,im=await bitmap(DIR+'castle_ground.webp',0),c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true}),a=new Uint8Array(N*N*4*L);for(let i=0;i<L;i++){x.setTransform(1,0,0,-1,0,N);x.drawImage(im,0,i*N,N,N,0,0,N,N);a.set(x.getImageData(0,0,N,N).data,N*N*4*i)}
   const A=new THREE.DataArrayTexture(a,N,N,L);A.format=THREE.RGBAFormat;A.wrapS=A.wrapT=THREE.RepeatWrapping;A.minFilter=THREE.LinearMipmapLinearFilter;A.magFilter=THREE.LinearFilter;A.generateMipmaps=true;A.anisotropy=6;A.needsUpdate=true;A.onUpdate=()=>{A.image.data=null;A.onUpdate=null};
-  const n=D.w*D.h,cl=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let k=0;k<4;k++)cl[i*4+k]=D.cls[n*k+i];const C=new THREE.DataTexture(cl,D.w,D.h);C.minFilter=C.magFilter=THREE.LinearFilter;C.needsUpdate=true;
+  const n=D.w*D.h,cl=new Uint8Array(n*4);for(let i=0;i<n;i++)for(let k=0;k<4;k++)cl[i*4+k]=D.cls[n*k+i];const C=new THREE.DataTexture(cl,D.w,D.h);C.minFilter=C.magFilter=THREE.LinearFilter;C.needsUpdate=true;sentOff(C);
   const mat=dress(new THREE.MeshStandardMaterial({roughness:.95}),{key:'castle',uniforms:{cgA:{value:A},cgC:{value:C},cgB:{value:new THREE.Vector4(X0,Z0,1/(D.w*D.s),1/(D.h*D.s))}},fpars:GLSL,color:PAINT,rough:'roughnessFactor=cgR;',spec:'reflectedLight.directSpecular*=.3;reflectedLight.indirectSpecular*=.4;',normal:'normal=normalize((viewMatrix*vec4(normalize(normalize(vWn)+cgN),0.)).xyz);'});
   const{X,Y,Z,I,nv,nt}=D,NN=new Float32Array(nv*3);for(let i=0;i<nt*3;i+=3){const p=I[i],q=I[i+1],r=I[i+2],ax=X[q]-X[p],ay=Y[q]-Y[p],az=Z[q]-Z[p],bx=X[r]-X[p],by=Y[r]-Y[p],bz=Z[r]-Z[p],nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;for(const v of[p,q,r]){NN[v*3]+=nx;NN[v*3+1]+=ny;NN[v*3+2]+=nz}}
   const by=new Map();for(let i=0;i<nt;i++){const p=I[i*3],k=Math.floor(X[p]/64)*1000+Math.floor(Z[p]/64);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(i)}

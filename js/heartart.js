@@ -5,14 +5,14 @@ import {write, fat, rng} from './strokefont.js';
 /* ---------- the paints ---------- */
 export const PAINT = {white: [222, 219, 208], gold: [176, 128, 44], silver: [178, 183, 192], pink: [224, 122, 156]};
 const INK = [18, 14, 16], CREAM = [226, 212, 182], {white: WHITE, gold: GOLD, silver: SILVER, pink: PINK} = PAINT, PRIM = [236, 218, 138];
-const MAROON = [57, 13, 32], WINE = [92, 18, 42], CLARET = [126, 26, 56], ROSE = [176, 78, 100], PLUM = [34, 12, 22], PEARL = [252, 249, 240];
+const MAROON = [57, 13, 32], WINE = [76, 15, 35], CLARET = [102, 20, 44], ROSE = [176, 78, 100], PLUM = [34, 12, 22], PEARL = [252, 249, 240];
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // a run of colours, picked by a number from 0 to 1
 const along = (l, t) => { t = clamp(t) * (l.length - 1); const i = Math.min(l.length - 2, Math.floor(t)); return mix(l[i], l[i + 1], t - i); };
 // five shades of a paint, dark to light
 const shades = c => c[0] + c[1] + c[2] > 330 ? [mix(c, INK, .72), mix(c, INK, .42), mix(c, INK, .14), mix(c, [255, 252, 244], .4), [250, 247, 238]]
-  : [[27, 6, 15], [62, 13, 34], [106, 22, 50], [152, 44, 76], [226, 168, 178]];
+  : [[27, 6, 15], [62, 13, 34], [90, 18, 42], [132, 36, 64], [226, 168, 178]];
 const lazy = f => { let v; return () => v ??= f(); };
 
 /* ---------- noise ---------- */
@@ -202,7 +202,7 @@ const mist = (D, c, r, most, seed) => p => { if (D(p.mx, p.my) < -r - p.r - .03)
 const slab = (D, d, c, a = 1) => p => p.band(D, -d, 9, c, a);
 const around = (H, d) => [shut(inset(H, d))], over = (D, d, w, h, gap) => rows((x, y) => D(x, y) > -d, w, h, gap);
 // maroon, light from the upper left, darker towards its own edge
-const glow = (D, d, seed, y0 = 0, s = 1) => { const l = [PLUM, MAROON, WINE, CLARET, [154, 42, 74]]; return slab(D, -d, (x, y) => mix(along(l, soft(-.75 * s, .8 * s, (y - y0) * .8 - x * .62 + .06 * cloud(x * 5, y * 5, seed))), INK, .3 * (1 - soft(0, .115 * s, D(x, y))))); };
+const glow = (D, d, seed, y0 = 0, s = 1) => { const l = [PLUM, MAROON, WINE, CLARET, [126, 32, 58]]; return slab(D, -d, (x, y) => mix(along(l, soft(-.75 * s, .8 * s, (y - y0) * .8 - x * .62 + .06 * cloud(x * 5, y * 5, seed))), INK, .3 * (1 - soft(0, .115 * s, D(x, y))))); };
 // the shine on the left lobe: a fat stroke that thins out, and a dot after it
 function shine(H, d, w, a0 = .60, a1 = .735) {
   const q = inset(H, d), n = q.length, l = q.slice(Math.floor(n * a0), Math.floor(n * a1)), e = q[Math.min(n - 1, Math.floor(n * (a1 + .034)))];
@@ -222,11 +222,11 @@ function midlothian(o) {
   const R = rng(o.seed), H = heart(.78, .19, {dip: .6, side: .36, low: -.1, b: .86, f: 45}), D = field('mid', H.edge), J = .0105, gold = o.has.includes('g');
   const d1 = .132, d2 = .176, W = .312, y0 = .6 * .78 - d2 - W - .006, wheel = circle(0, y0, W), far = (x, y) => hyp(x, y - y0);
   const one = (l, dark) => mix(l[Math.floor(R() * l.length)], INK, R() * dark), paint = (l, c, dark) => l.map((s, i) => ({...s, c: one(c(i), dark)}));
-  const outer = paint(stones(H, .012, d1, .064, J, R, {half: .5}), () => [CLARET, CLARET, [112, 22, 50], WINE, [142, 34, 64], [120, 30, 48]], .2);
+  const outer = paint(stones(H, .012, d1, .064, J, R, {half: .5}), () => [CLARET, CLARET, [90, 18, 41], WINE, [116, 27, 51], [98, 24, 39]], .2);
   const second = paint(stones(H, d1, d2, .08, J * .9, R, {half: .5}), i => gold && i % 2 ? [[192, 142, 54], [206, 158, 70]] : [CREAM, [212, 196, 164], [232, 220, 194]], .1);
   // the wheel, a quarter at a time, between the long stones
   const rings = [], bar = .042, r0 = W - .206;
-  for (const [a, b, wide, l] of [[.010, .098, .064, [CLARET, WINE, [150, 40, 66], [214, 194, 160], [198, 172, 140]]], [.103, .194, .07, [CREAM, [212, 190, 156], [204, 180, 150], CLARET]]]) for (let q = 0; q < 4; q++) {
+  for (const [a, b, wide, l] of [[.010, .098, .064, [CLARET, WINE, [122, 31, 52], [214, 194, 160], [198, 172, 140]]], [.103, .194, .07, [CREAM, [212, 190, 156], [204, 180, 150], CLARET]]]) for (let q = 0; q < 4; q++) {
     const g = Math.asin((bar + J * .4) / (W - (a + b) / 2)) / TAU, m = q / 4 + .125; rings.push(...paint(stones(wheel, a, b, wide, J, R, {from: m + g, to: m + .25 - g}), () => l, .12));
   }
   const bars = [1, 3, 5, 7].map(q => { const a = q * 45 * DEG, l = move(spin([[r0 + .014, J / 2 - bar], [W - .008, J / 2 - bar], [W - .008, bar - J / 2], [r0 + .014, bar - J / 2]], a), 0, y0); return {l, a, mid: [Math.cos(a) * (W + r0) / 2, y0 + Math.sin(a) * (W + r0) / 2]}; });
@@ -302,13 +302,13 @@ function ribbon(o) {
     {name: 'edge', sg: .065, coat: 1.45, blur: 1, way: rows(all, 1.98, .7, .11), draw: p => p.fill([...big, band, ...tails, ...folds], INK)},
     {name: 'tails', sg: .075, coat: 1.35, way: [1, -1].map(s => at(s, [[X + .22, a], [X + .06, a], [X - .1, a - .04]])), draw: p => { for (const l of tails) p.fill([l], (x, y) => mix(mix(bit, [150, 118, 110], .28), [84, 40, 50], .72 * (1 - soft(X - .10, X + .15, Math.abs(x))))); for (const l of folds) p.fill([l], [66, 26, 38]); }},
     {name: 'band', sg: .07, coat: 1.6, way: [run(-X, X, .06), run(X, -X, -.06)], draw: p => { p.fill([band], (x, y) => mix(mix(bit, [168, 130, 122], .4 * soft(.72, 1, Math.abs(x) / X)), [190, 160, 146], .5 * soft(.06, 0, deep(x, y)) * (y < f(x) ? 1 : .2))); for (const s of [1, -1]) p.fill([[...run(-X, X, s * (hh - .016)), ...run(X, -X, s * (hh - .029))]], gold ? [188, 140, 56] : ROSE); }},
-    {name: 'word', sg: .055, coat: 1.5, way: [run(-.64, .64, .045), run(.64, -.64, -.045)], draw: p => { p.fill(thick(), INK); p.fill(thin(), (x, y) => along([MAROON, CLARET, [146, 34, 68]], (y - f(x)) / .19 + .5)); }},
+    {name: 'word', sg: .055, coat: 1.5, way: [run(-.64, .64, .045), run(.64, -.64, -.045)], draw: p => { p.fill(thick(), INK); p.fill(thin(), (x, y) => along([MAROON, CLARET, [122, 28, 56]], (y - f(x)) / .19 + .5)); }},
     {name: 'glint', sg: .05, coat: 1.5, way: [[[.40, .43], [.47, .51]], [[-X + .06, .14]]], draw: p => { p.fill(spark(.44, .48, .1, .12), PEARL); p.fill(spark(-X + .045, f(-X) + hh - .02, .055, .3), PEARL); }}]};
 }
 
 /* ---------- d. tartan ---------- */
 function tartan(o) {
-  const R = rng(o.seed), H = heart(.73), D = field('tar', H.edge), E = H.edge, G = [122, 24, 54], B = [26, 18, 24], W = [232, 228, 216], T = o.has.includes('g') ? [204, 156, 70] : [196, 98, 118];
+  const R = rng(o.seed), H = heart(.73), D = field('tar', H.edge), E = H.edge, G = [104, 20, 45], B = [26, 18, 24], W = [232, 228, 216], T = o.has.includes('g') ? [204, 156, 70] : [196, 98, 118];
   // the sett: each band of threads, how wide and in what colour
   const sett = [[.066, G], [.014, B], [.022, G], [.052, B], [.012, W], [.052, B], [.022, G], [.014, B], [.066, G], [.012, T]], all = sett.reduce((a, s) => a + s[0], 0);
   const thread = v => { v = ((v % all) + all) % all; for (const [w, c] of sett) { if (v < w) return c; v -= w; } return G; };
@@ -459,12 +459,12 @@ function tagged(o, word, spot, {fill, line, back, halo, hot, lit}) {
     {name: 'heart', sg: .065, coat: 1.4, way: [shut(H.edge), [[hx - .05, hy], [hx + .05, hy]]], draw: p => { p.band(D, -.015, 9, INK); p.band(D, .006, 9, (a, b) => along(hot, soft(-.2, .2, (b - hy) * .8 - (a - hx) * .6))); }},
     {name: 'shine', sg: .055, coat: 1.5, way: [...gleam.map(l => l[0]), ...sh.way, [[hx + .12, hy + .1], [hx + .16, hy + .15]]], draw: p => { p.fill(gleam.map(l => l[1]), lit, .92); p.fill(sh.loops, PEARL, .95); p.fill(spark(hx + .15 * k, hy + .14 * k, .065, .1), PEARL); }}]};
 }
-const jambos = o => tagged(o, 'JAMBOS', 4, {fill: (x, y) => along([MAROON, WINE, CLARET, [156, 42, 74]], y * 1.8 + .5 + .05 * Math.sin(x * 14)), line: CREAM, back: PLUM, halo: CREAM, hot: [[196, 178, 148], CREAM, [250, 244, 230]], lit: [240, 200, 200]});
-const gorgie = o => tagged(o, 'GORGIE', 1, {fill: (x, y) => along([[120, 82, 24], [176, 128, 44], [222, 180, 88], [250, 236, 188]], y * 1.8 + .5 + .06 * Math.sin(x * 14)), line: CREAM, back: MAROON, halo: CREAM, hot: [PLUM, WINE, CLARET, [170, 48, 82]], lit: [255, 250, 228]});
+const jambos = o => tagged(o, 'JAMBOS', 4, {fill: (x, y) => along([MAROON, WINE, CLARET, [130, 34, 62]], y * 1.8 + .5 + .05 * Math.sin(x * 14)), line: CREAM, back: PLUM, halo: CREAM, hot: [[196, 178, 148], CREAM, [250, 244, 230]], lit: [240, 200, 200]});
+const gorgie = o => tagged(o, 'GORGIE', 1, {fill: (x, y) => along([[120, 82, 24], [176, 128, 44], [222, 180, 88], [250, 236, 188]], y * 1.8 + .5 + .06 * Math.sin(x * 14)), line: CREAM, back: MAROON, halo: CREAM, hot: [PLUM, WINE, CLARET, [140, 38, 66]], lit: [255, 250, 228]});
 
 // like polished metal: the sky in the top half, the ground in the bottom half, a hard line between them
 const METAL = [[70, 74, 88], [140, 146, 160], [214, 219, 228], [250, 251, 253]], metal = (x, y) => { const h = .02 + .02 * Math.sin(x * 7 + 1); return y > h ? along([[232, 236, 243], [172, 180, 196], [104, 112, 132]], (y - h) * 3.4) : along([[84, 40, 56], [150, 120, 134], [224, 222, 228]], (h - y) * 3.6); };
-const hearts = o => tagged(o, 'HEARTS', 2, {fill: metal, line: SILVER, back: MAROON, halo: WHITE, hot: [PLUM, WINE, CLARET, [170, 48, 82]], lit: [255, 255, 255]});
+const hearts = o => tagged(o, 'HEARTS', 2, {fill: metal, line: SILVER, back: MAROON, halo: WHITE, hot: [PLUM, WINE, CLARET, [140, 38, 66]], lit: [255, 255, 255]});
 const boys = o => tagged(o, 'BOYS', 1, {fill: (x, y) => along([[176, 70, 110], PINK, [240, 170, 186], [250, 226, 206]], y * 1.8 + .5 + .06 * Math.sin(x * 14)), line: PRIM, back: MAROON, halo: PRIM, hot: [[196, 160, 92], PRIM, [252, 246, 214]], lit: [255, 250, 244]});
 
 /* ---------- all of them ---------- */
@@ -503,7 +503,7 @@ export function coat(a, li, N, K, cx, cy, seed) {
 }
 // One square of it. In F: the paint each point is to have by the end, shared out beforehand by the spray that will pass over it: so however the hand goes, it
 // comes out even, and what is half done looks half done
-function square(m, i, j) {
+function square(m, i, j, whole) {
   const {a, l, K, T, gw, gh, seed} = m, bl = l.blur ? Math.max(1, Math.round(l.blur * K / 295)) : 0, e = bl ? bl + 1 : 0, X = m.x0 + i * TS, Y = m.y0 + j * TS, w = Math.min(TS, m.x0 + m.w - X), h = Math.min(TS, m.y0 + m.h - Y);
   const p = new Pic(w + e * 2, h + e * 2, K, m.cx - X + e, m.cy - Y + e); l.draw(p); if (bl) p.blur(bl);
   const NOISE = grain(), F = new Float32Array(w * h), C = new Uint8ClampedArray(w * h * 3), top = 1 - Math.exp(-2.3 * l.coat), gr = l.grain || 0, k7 = K < 250 ? .7 : 1; let any = 0;
@@ -514,7 +514,7 @@ function square(m, i, j) {
     // no coat is even, and where it is thin it is grainy
     let f = -Math.log(1 - v * top) / 2.3 * (1 + (cloud(mx * 8, my * 8, seed) - .5) * .3 + g * (.07 + .5 * (1 - v)) * k7); if (gr) f *= Math.max(.12, 1 + g * gr * .8);
     if (all < .25 && v > m.miss) m.miss = v;
-    F[o] = f > 0 ? f / Math.max(.25, all) : 0; for (let c = 0; c < 3; c++) C[o * 3 + c] = p.C[s * 3 + c];
+    F[o] = f > 0 ? f / Math.max(.25, all) * (whole ? all : 1) : 0; for (let c = 0; c < 3; c++) C[o * 3 + c] = p.C[s * 3 + c];
   }
   return any ? {X, Y, w, h, F, C} : 0;
 }
@@ -533,4 +533,10 @@ export function puff(m, X, Y, flow, N, put, box) {
     if (any) { if (x1 < box[0]) box[0] = x1; if (y1 < box[1]) box[1] = y1; if (x2 > box[2]) box[2] = x2; if (y2 > box[3]) box[3] = y2; }
   }
   return box[2] >= 0;
+}
+// All that the whole spraying of it leaves on square n, at once: for putting back what was painted before, the same picture for half the work
+export function flood(m, n, N, put) {
+  const i = n % m.nx, j = Math.floor(n / m.nx), q = square(m, i, j, 1); if (!q) return null;
+  for (let y = 0, o = 0; y < q.h; y++) for (let x = 0, t = (q.Y + y) * N + q.X; x < q.w; x++, o++, t++) { const f = q.F[o]; if (f < .0008) continue; one[0] = q.C[o * 3]; one[1] = q.C[o * 3 + 1]; one[2] = q.C[o * 3 + 2]; put(t, f, one); }
+  return [q.X, q.Y, q.X + q.w - 1, q.Y + q.h - 1];
 }

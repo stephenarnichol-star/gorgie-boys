@@ -53,12 +53,7 @@ function second(){hook();const mph=Math.round(pv*MPH);pv=0;const at=mph>=LOW?str
   else{if(hs){if(cur)credit(cur,hm);end()}hs=st;hm=mph}
   if(pend&&pend!==cur&&pend!==hs&&--wait<=0)tell()}
 
-// Leith Walk against the clock: missions.js keeps the best time (SV.best.walk, seconds) when the race is run, and here it is said, so that there is something to beat
-let walk=-1;
-function walked(){const w=plain(SV.best)&&+SV.best.walk||0;
-  if(walk>=0&&w&&w!==walk)toast(walk?`Leith Walk in ${Math.floor(w)} seconds. Your best yet.`:`Leith Walk in ${Math.floor(w)} seconds. Away and beat that.`);walk=w}
-
 function tally(dt){if(!d0)hook();
   if(BK.on){const v=Math.abs(BK.v);if(v>pv){pv=v;px=BK.x;pz=BK.z}}
-  if((clock+=dt)>=1){clock=0;if(sick<3)try{second();walked()}catch(e){sick++;pv=0;console.warn('tally',e)}}}
+  if((clock+=dt)>=1){clock=0;if(sick<3)try{second()}catch(e){sick++;pv=0;console.warn('tally',e)}}}
 ticks.push(tally);

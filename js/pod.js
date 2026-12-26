@@ -55,7 +55,7 @@ export function mix(){P().mix=P().mix?0:1;save();refresh()}
 export function app(v){v=v===undefined?!P().app:v;if(v&&want){want=false;if(el)el.pause()}P().app=v?1:0;P().on=v&&owned()?1:0;S.session(v?1:0);ears();save();refresh()}
 export const vol=v=>{P().v=v;lv=-1;save()};
 /* ---------- every frame: how loud, and where it had got to ---------- */
-function run(dt){const p=P();if(!p)return;const hear=on(),speak=hear&&(talking()||!!X.shot&&!X.title);S.phones(hear?(speak?.35:1):0);
+function run(dt){const p=P();if(!p)return;const hear=on(),speak=hear&&(X.bells===2||talking()||!!X.shot&&!X.title);S.phones(hear?(speak?.35:1):0);
   if(gain){const v=!want?0:(M.on?.55:speak?.16:PL.down>0?.25:1)*(p.v??.8)*Math.min(1,(SV.set.vol??.8)/.8);if(Math.abs(v-lv)>.004){lv=v;S.level(gain,v,speak?.12:.35)}}
   if(want&&el&&url&&!el.paused&&(keep+=dt)>4){keep=0;p.s=el.currentTime}}
 always.push(function pod(dt){run(dt)});

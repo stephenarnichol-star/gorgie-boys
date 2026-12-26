@@ -11,6 +11,7 @@ import {stalled} from './input.js';
 import {JOBS,WHO} from './lines.js';
 import {where} from './tile.js';
 import {LITE,SMALL,lost} from './pix.js';
+import {PACKED,sweepUp,lull} from './bricks.js';
 // the poster in index.html is on the screen already; this only moves its bar along: fetching is most of it, handing over to the chip the rest
 let warmed=0;const DM=THREE.DefaultLoadingManager;let busy=1,got=0;const bar=()=>LD.p(Math.min(.99,.62*got+.37*warmed));DM.onStart=()=>busy=1;DM.onLoad=()=>busy=0;DM.onProgress=(u,a,b)=>{got=Math.max(got,Math.min(1,a/Math.max(b,190)));bar()};
 let r;try{r=makeRenderer()}catch(e){LD.fail('Nae picture','The game needs 3D graphics (WebGL 2), and this browser has them switched off. Turn on “graphics acceleration” in its settings, then start it again.');throw e}
@@ -64,11 +65,14 @@ const warm=async()=>{const t=new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFlo
   scene.traverse(o=>{if(o.isMesh)for(const m of[].concat(o.material))for(const k in m)see(m[k])});for(const k in U)see(U[k].value);let n=0;
   // a drawn sheet is let go once the chip has it
   for(const q of pics){let c=q.image;const cv=!q.keep&&typeof HTMLCanvasElement!=='undefined'&&c instanceof HTMLCanvasElement;if(cv&&SMALL&&!q.sharp&&c.width*c.height>6e5){const h=document.createElement('canvas');h.width=c.width>>1;h.height=c.height>>1;const x=h.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,h.width,h.height);c.width=c.height=1;q.image=c=h}r.initTexture(q);if(cv){q.image={width:c.width,height:c.height};c.width=c.height=1}if(++n%4===0){warmed=.4*n/pics.size;bar();await breath()}}
-  G.draw();await breath();                                                                       // an ordinary one first: it makes the shadow maps, which every piece reads
+  if(PACKED)sweepUp();G.draw();await breath();                                                                       // an ordinary one first: it makes the shadow maps, which every piece reads
   const eye=cam.clone();eye.layers.set(31);r.shadowMap.autoUpdate=false;                         // then the pieces, some at a time, through a camera that sees only layer 31
   scene.traverse(o=>{all.push([o,o.visible,o.frustumCulled]);o.visible=true;if(o.isLight)o.layers.enable(31);if(o.isMesh){o.frustumCulled=false;mesh.push(o)}});
-  for(let i=0;i<mesh.length;i+=140){const b=mesh.slice(i,i+140);for(const m of b)m.layers.enable(31);r.setRenderTarget(t);r.render(scene,eye);r.setRenderTarget(null);for(const m of b)m.layers.disable(31);warmed=.4+.55*i/mesh.length;bar();await breath()}
-  r.shadowMap.autoUpdate=true;for(const[o,v,f]of all){o.visible=v;o.frustumCulled=f;if(o.isLight)o.layers.disable(31)}t.dispose();while(F.length)gl.deleteSync(F.pop());lp.x=1e5};
+  for(let i=0;i<mesh.length;i+=140){const b=mesh.slice(i,i+140);for(const m of b)m.layers.enable(31);r.setRenderTarget(t);r.render(scene,eye);r.setRenderTarget(null);for(const m of b)m.layers.disable(31);warmed=.4+.55*i/mesh.length;bar();if(PACKED&&i%2800===1400)sweepUp();await breath()}
+  r.shadowMap.autoUpdate=true;for(const[o,v,f]of all){o.visible=v;o.frustumCulled=f;if(o.isLight)o.layers.disable(31)}t.dispose();while(F.length)gl.deleteSync(F.pop());lp.x=1e5;if(PACKED)sweepUp()};
+// one thing of every kind for every paint: enough to have all the programs made
+const paints=()=>{const S=new Set(),l=[],id=new Map();scene.traverse(o=>{if(!(o.isMesh||o.isPoints||o.isLine||o.isSprite)||!o.material)return;const a=o.geometry.attributes;for(const m of[].concat(o.material)){if(!id.has(m))id.set(m,id.size);
+  const k=[id.get(m),o.type,!!o.isInstancedMesh,!!o.instanceColor,!!o.isSkinnedMesh,!!o.receiveShadow,!!o.morphTargetInfluences,Object.keys(a),a.color?a.color.itemSize:0].join();if(!S.has(k)){S.add(k);l.push(o);break}}});return l};
 // try the first view at two sizes, a dozen ordinary pictures each, and start at the one that will run smoothly instead of finding out in front of the player
 const ch=new MessageChannel(),wake=[];ch.port1.onmessage=()=>{const f=wake.shift();if(f)f()};const yieldTo=()=>new Promise(f=>{wake.push(f);ch.port2.postMessage(0)});
 const FIT='gb-fit',fits=()=>{try{return JSON.parse(localStorage.getItem(FIT))||{}}catch{return{}}};
@@ -92,7 +96,9 @@ try{
   cam.position.set(0,footY(0,0)+1.75,0);cam.rotation.set(.09,-.1,0,'YXZ');tick(.016);G.quality=G.quality||'auto';if(LITE)fin.light(true);
   const t=performance.now();
   // every shader once, all at the same time, for the picture they are really drawn into
-  r.setRenderTarget(fin.a);const jobs=[r.compileAsync(scene,cam)];if(G.vs)jobs.push(r.compileAsync(G.vs,G.vcam));r.setRenderTarget(null);await Promise.all(jobs);mk.shaders=Math.round(performance.now()-t);
+  // (on the phone a few paints at a time: the text of a program is taken apart and put together thirty times over, and all of that lay about at once)
+  const jobs=[];if(PACKED)for(const l=paints(),n=Math.ceil(l.length/8);l.length;){const q=l.splice(0,n);r.setRenderTarget(fin.a);jobs.push(r.compileAsync({traverse:f=>q.forEach(f),traverseVisible(){}},cam,scene));r.setRenderTarget(null);await lull(120)}
+  r.setRenderTarget(fin.a);if(!PACKED)jobs.push(r.compileAsync(scene,cam));if(G.vs)jobs.push(r.compileAsync(G.vs,G.vcam));r.setRenderTarget(null);await Promise.all(jobs);mk.shaders=Math.round(performance.now()-t);
   await warm();G.kept=settle(scene,sun,cam,()=>!W.room&&!(G.map&&G.map.M.wide));G.draw();{const px=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}await guess();G.first=performance.now()-t;G.loadMs=performance.now();
   /* ---------- the clock ---------- */
   let last=performance.now(),bad=0,seen=last,gone=last;const loop=t=>{requestAnimationFrame(loop);const gap=t-last;
@@ -100,4 +106,6 @@ try{
     const wide=G.map&&G.map.M.on;if(test||G.on()||wide||G.fit&&G.fit.at().up)seen=t;if(t-seen>4000&&gap<48)return;      // nobody is playing: idle along quietly
     if(LITE&&!G.sixty&&gap<30)return;
     if(t-seen<4000)adapt(gap/1000);if(gap>1000&&!G.hold)stalled();/* a long stop is never a long step: a twentieth of a second at most */const dt=Math.min(.05,Math.max(0,gap/1000));last=t;if(!G.hold||G.live)try{tick(dt)}catch(e){if(bad++<5)console.error(e)}if((!G.hold||test)&&!G.still)G.draw()};requestAnimationFrame(loop);
+  // the first people, their voices and the street's sounds come in behind the title: what that leaves about goes while nobody is playing yet
+  if(PACKED)for(const t of[600,1300,2200])setTimeout(sweepUp,t);
   LD.p(1);G.boot();LD.keep()}catch(e){console.error(e);LD.fail('Haar.','Edinburgh is in there somewhere, but it would not load. ('+(e&&e.message||'one of the files')+')')}

@@ -135,6 +135,8 @@ function seat(f){const e=X.cam.matrixWorld.elements;for(let k=0;k<3;k++){const o
     f.on=1;f.st=0;return true}
   return false}
 // up they go, the nearest first, and away from you
+// a bang: everything that is on the ground goes up (js/today.js)
+export const scare=()=>{for(const f of flocks)if(f.on&&!f.st)lift(f)};
 function lift(f){const ax=f.x-PL.x,az=f.z-PL.z,al=Math.hypot(ax,az)||1;let best=-9,p=null,nr=1e9;
   for(let i=0;i<f.pn;i++){const q=f.plans[i],dx=q.x-f.x,dz=q.z-f.z,s=(dx*ax+dz*az)/al/(Math.hypot(dx,dz)||1)+R()*.9-(Math.hypot(q.x-PL.x,q.z-PL.z)<14?3:0);if(s>best){best=s;p=q}}
   if(!p)return;f.st=1;f.aim=p;const L=Math.hypot(p.x-f.x,p.z-f.z)||1;f.sx=-(p.z-f.z)/L;f.sz=(p.x-f.x)/L;for(const d of f.b)nr=Math.min(nr,Math.hypot(d.x-PL.x,d.z-PL.z));

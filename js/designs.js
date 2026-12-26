@@ -36,7 +36,7 @@ const graf = () => Array.isArray(SV.graf) ? SV.graf : (SV.graf = []);
 export function register(kind) {
   if (OFF || !kind || !kind.id) return;
   const k = {name: kind.id, icon: HEART, w: 1.5, h: .6, T: 3, cost: 10, pay: 1, heat: 4, price: 0, where: 'low', variants: 1, ...kind};
-  if (!k.looks && Array.isArray(k.variants || NAMES[k.id])) k.looks = (Array.isArray(k.variants) ? k.variants : NAMES[k.id]).map(name => ({name, lock: () => ''}));
+  const names = Array.isArray(k.variants) ? k.variants : NAMES[k.id]; if (!k.looks && names) k.looks = names.map(name => ({name, lock: () => ''}));
   if (!k.lock) k.lock = k.price > 0 ? () => SV.own[k.id] ? '' : `In the Kit, \u00a3${k.price}` : () => '';
   const i = KINDS.findIndex(q => q.id === k.id);
   if (i >= 0) KINDS[i] = k; else KINDS.push(k);
@@ -70,9 +70,13 @@ const yours = () => [...(Array.isArray(SV.hearts) ? SV.hearts : []), ...(SV.best
 // the same work at another size, for a wall without the room for it
 const sized = (nx, z) => { nx.z = z; nx.plan = nx.all[z] ||= makePlan(nx.kind, nx.v, nx.seed, null, null, 1, z, nx.has); return nx; };
 function place9(nx, h) {
-  const k = nx.kind, g = ground(h);
-  for (const z of k.sizes || [1]) { sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g); if (ft) return ft; if (why === 'mine') break; }
-  return null;
+  const k = nx.kind, g = ground(h); let poor = null;
+  for (const z of k.sizes || [1]) {
+    sized(nx, z); const ft = room(h, nx.plan.w, nx.plan.h, k.where, g);
+    if (ft && !ft.poor) return ft;                 // better a size smaller than behind a rain pipe
+    if (ft) poor ||= [ft, z]; else if (why === 'mine') break;
+  }
+  return poor && (sized(nx, poor[1]), poor[0]);
 }
 // the next one of this kind: its guide is on the wall before you start, and it is what you get
 function upcoming(k) {
@@ -150,6 +154,8 @@ function room(h, w, hh, where, g) {
   const ys = where === 'high' ? [g + 2.85 + H2 - .4, g + 2.6 + H2 - .4, g + 3.1 + H2 - .4] : [c, c - .25, c + .25, c + .5];
   const us = where === 'blank' || w > 2.4 ? [0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6, 2, -2] : [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2];
   const ni = Math.max(5, Math.ceil(w / .28) + 1), nj = Math.max(4, Math.ceil(hh / .28) + 1);
+  // hard up against a rain pipe on either side, too, and clear of it
+  if (where === 'wall') for (const q of pipesOn(s)) for (const e of [1, -1]) { const du = q + e * (w / 2 + .09) - h.u; if (Math.abs(du) < 1.3) us.push(du); }
   const places = [];
   for (const du of us) for (const y of ys) {
     const u = h.u + du;
@@ -165,7 +171,7 @@ function room(h, w, hh, where, g) {
     if (where === 'blank' && (gl || mats.size > 1 || hi - lo > .03) || where === 'wall' && gl) continue;
     const inWay = pipesOn(s).some(q => Math.abs(q - u) < w / 2 + .05);
     const cost = (inWay ? 1.8 : 0) + Math.abs(du) * .8 + Math.abs(y - ys[0]) + (hi - lo > .03 ? 1.1 : 0) + gl / (ni * nj) * 1.4 + (mats.size > 1 ? 1.5 : 0);
-    places.push({cost, u, y, hi});
+    places.push({cost, u, y, hi, poor: (inWay ? 1 : 0) + (hi - lo > .03 ? 2 : 0) + (mats.size > 1 ? 4 : 0)});
   }
   if (!places.length) return null;
   // The cheapest place with nothing in front of it. Where there is none, a small work may still go behind bins (its letters are above them), a big word never,
@@ -178,7 +184,7 @@ function room(h, w, hh, where, g) {
     if (f < 2 && w < 2 && !best) best = q;
   }
   if (!best) why = 'front';
-  return best && {s, u: best.u, y: best.y, off: best.hi};
+  return best && {s, u: best.u, y: best.y, off: best.hi, poor: best.poor};      // poor: over a pipe or an edge
 }
 
 const proud = (s, u, y) => { let o = 0; for (let i = -2; i < 3; i++) { const a = areaAt(s, u + i * .3, y); if (a) o = Math.max(o, a[4]); } return o; };
@@ -337,7 +343,7 @@ function claim(J) {
   for (const q of J.sheets) if (q !== p && q.team && q.team !== 'hearts' && Math.abs(q.u - u) < w / 2 - .2 && Math.abs(q.y - y) < h / 2) { q.team = 'hearts'; cover = 1; }
   const i = open.indexOf(J); if (i >= 0) open.splice(i, 1);
   const l = k.looks[J.v % 100], g = {kd: k.id, v: J.v, sd: J.seed, c: J.c || 'maroon', o: J.has || undefined, z: J.z === 1 ? undefined : J.z};
-  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover});
+  finish(p, true, {...stand(J.h, w, h), g, pay: l.pay, said: l.said, cover, again: count[k.id + J.v % 100] | 0});
   const e = yours().find(q => q.g === g); if (e) shown.set(e, p);
   up.push({s, u, y, w, h, p}); count[k.id + J.v % 100] = (count[k.id + J.v % 100] | 0) + 1; next = null;
 }
@@ -428,14 +434,14 @@ function tickGuide(dt) {
 
 /* ---------- picking a kind and a design: T and Y, or the small button on a phone and then the pictures themselves ---------- */
 let card = null, cardT = 0, view = null, vl = -1, drawn = '', tbtn = null, hbtn = null, hWas = '', tc = null, tcT = 0;      // view, vl: the kind and the design looked at, which may be locked
-const CSS = `#gk{position:fixed;left:50%;bottom:calc(172*var(--u));transform:translateX(-50%);z-index:6;display:none;text-align:center;pointer-events:none;color:#fff;font-family:var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#gk.on{display:block}
+const CSS = `#gk{position:fixed;left:50%;top:calc(100% - 368*var(--u));transform:translateX(-50%);z-index:6;display:none;text-align:center;pointer-events:none;color:#fff;font-family:var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#gk.on{display:block}
 #gk div{display:flex;justify-content:center;gap:calc(3*var(--u));margin-bottom:calc(3*var(--u))}#gk i{position:relative;width:calc(60*var(--u));height:calc(60*var(--u));display:grid;place-items:center;background:#0a0a0ad9;font-style:normal;pointer-events:auto;cursor:pointer}
 #gk i>svg{width:58%;height:58%;fill:currentColor}#gk i.on{background:var(--m)}#gk i.no>svg:first-child{opacity:.38}#gk i.no>svg+svg,#gk i.no>canvas+svg,#gk i.no>span+svg{position:absolute;right:6%;bottom:6%;width:34%;height:34%;max-width:calc(20*var(--u));filter:drop-shadow(0 0 2px #000)}
 #gk .lk i{width:calc(68*var(--u));height:calc(68*var(--u));background:#0a0a0ad9}#gk .lk.wide i{width:calc(112*var(--u));height:calc(62*var(--u))}#gk .lk i.on{background:#2b0a18;box-shadow:inset 0 0 0 calc(3*var(--u)) #fff}#gk canvas{display:block;max-width:90%;max-height:90%;width:90%;height:90%;object-fit:contain}#gk i.no>canvas{opacity:.42}
 #gk .lk i.tx{width:auto;height:auto;padding:calc(8*var(--u)) calc(13*var(--u));font:700 calc(18*var(--u))/1.1 var(--f)}
 #gk p{display:inline-block;margin:0;padding:calc(6*var(--u)) calc(14*var(--u)) calc(7*var(--u));background:var(--k);font:700 calc(22*var(--u))/1.15 var(--f)}#gk p small{display:block;font:400 calc(16*var(--u))/1.2 var(--f);opacity:.85}
-.touch #gk{bottom:calc(96*var(--t) + env(safe-area-inset-bottom))}.touch #gk div{gap:calc(3*var(--t));margin-bottom:calc(3*var(--t))}.touch #gk i{width:calc(42*var(--t));height:calc(42*var(--t))}.touch #gk p{font-size:calc(15*var(--t))}.touch #gk p small{font-size:calc(11.5*var(--t))}
-.touch #gk .lk i{width:calc(46*var(--t));height:calc(48*var(--t))}.touch #gk .lk.wide i{width:calc(84*var(--t));height:calc(48*var(--t))}.touch #gk .lk i.tx{width:auto;height:calc(38*var(--t));padding:0 calc(12*var(--t));font-size:calc(14*var(--t))}
+.touch.picking #tos{visibility:hidden}.touch #gk{top:calc(100% - 238*var(--t) - env(safe-area-inset-bottom))}.touch #gk div{gap:calc(3*var(--t));margin-bottom:calc(3*var(--t))}.touch #gk i{width:calc(42*var(--t));height:calc(42*var(--t))}.touch #gk p{font-size:calc(15*var(--t))}.touch #gk p small{font-size:calc(11.5*var(--t))}
+.touch #gk .lk i{width:calc(46*var(--t));height:calc(46*var(--t))}.touch #gk .lk.wide i{width:calc(84*var(--t));height:calc(48*var(--t))}.touch #gk .lk i.tx{width:auto;height:calc(38*var(--t));padding:0 calc(12*var(--t));font-size:calc(14*var(--t))}
 .mapup #gk{display:none}`;
 const locked = `<svg viewBox="0 0 24 24">${LOCK}</svg>`, li = () => vl < 0 || vl >= view.looks.length ? lookOf(view) : vl, open9 = l => !(l.off && l.off());
 function showCard() {
@@ -458,10 +464,11 @@ function showCard() {
     if (L && v.shot) for (const c of b.children) { const q = v.shot(+c.dataset.l); if (q) c.prepend(q); }
     const l = v.lock() || L && L[n].lock(); p.innerHTML = '';
     p.append(L ? v.shot ? L[n].name : `${v.name}: ${L[n].name}` : v.name);
-    const w = l || (touch() || keyName('fwd') === 'fwd' ? v.claim || v.id === 'heart' ? 'Takes the street' : 'For show, and a pound or two' : L ? `${keyName('kind')} for another kind, ${keyName('look')} for another design` : '');
+    // always a second line, so the pictures stay where they are under the thumb
+    const w = l || (keyName('fwd') === 'fwd' && !touch() && L ? 'Right stick for another kind, held for another design' : touch() || keyName('fwd') === 'fwd' ? (v.claim || v.id === 'heart' ? 'Takes the street' : 'For show, and a pound or two') : L ? `${keyName('kind')} for another kind, ${keyName('look')} for another design` : '');
     if (w) { const t = document.createElement('small'); t.textContent = w; p.append(t); }
   }
-  card.className = 'on'; cardT = touch() ? 5 : 3.5;
+  card.className = 'on'; document.documentElement.classList.add('picking'); cardT = touch() ? 5 : 3.5;
 }
 // the pictures are made while the card is up, one a frame, and kept
 function pictures() {
@@ -505,26 +512,26 @@ function ownKey() {
   }
 }
 const keyWord = () => { ownKey(); const n = keyName('kind'); return n === 'kind' ? 'the right stick' : n; };
-let all = 0, nT = 0, stick = 0;
+let all = 0, nT = 0, stick = 0, held = 0;
 // a design you could not make a minute ago: say so, once. What an older save already had is not news
 function tickNew() {
   ownKey();
   if (!all || !X.on || M.on || X.job || X.shot || X.intro || X.talk || talking()) return;
   const got = KINDS.filter(k => k.plan && !k.lock()), has = SV.kinds, mark = k => { SV.kinds[k.id] = 1; if (k.claim) k.looks.forEach((l, i) => { if (!l.lock()) SV.kinds[k.id + i] = 1; }); };
   if (!has) { SV.kinds = {}; got.forEach(mark); return; }
-  const how = touch() ? 'Tap Design to choose it.' : `Press ${keyWord()} to choose it.`, k = got.find(q => !has[q.id]);
+  const how = touch() ? 'Tap Design.' : `Press ${keyWord()} to choose it.`, k = got.find(q => !has[q.id]);
   if (k) { mark(k); toast(`New design: ${k.name}. ${how}`, 1); S.good(); save(); return; }
   // and what a tin of paint, or another street, has opened within a kind you had
   const l = got.filter(q => q.claim).flatMap(q => q.looks.map((x, i) => [q.id + i, x]).filter(([id, x]) => !has[id] && !x.lock()));
-  if (l.length) { for (const [id] of l) has[id] = 1; drawn = ''; const n = l.map(([, x]) => x.name); toast(`New for the walls: ${n.length > 3 ? n.slice(0, 2).join(', ') + ` and ${n.length - 2} more` : n.join(', ')}. ${l.length > 1 ? how.replace(' it.', '.') : how}`, 1); S.good(); save(); }
+  if (l.length) { for (const [id] of l) has[id] = 1; drawn = ''; const n = l.map(([, x]) => x.name); toast(`New for the walls: ${n.length > (touch() ? 2 : 3) ? n.slice(0, 2).join(', ') + ` and ${n.length - 2} more` : n.join(', ')}. ${l.length > 1 ? how.replace(' it.', '.') : how}`, 1); S.good(); save(); }
 }
 function tickCard(dt) {
   if ((nT -= dt) <= 0) { nT = 1; tickNew(); }
-  if (keyName('fwd') === 'fwd') {                    // a game pad is in use: its right stick, pressed
+  if (keyName('fwd') === 'fwd') {                    // a game pad is in use: its right stick, pressed for the kind and held for the design
     const g = [...navigator.getGamepads()].find(q => q && q.connected && q.mapping === 'standard'), b = g && g.buttons[11] && g.buttons[11].pressed ? 1 : 0;
-    if (b && !stick) cycle(); stick = b;
+    if (b) { if ((stick += dt) > .45) { cycleLook(); stick = -.25; held = 1; } } else { if (stick && !held) cycle(); stick = held = 0; }
   }
-  if (cardT > 0) { if ((cardT -= dt) <= 0 || M.on || document.querySelector('#ui.mapup')) { cardT = 0; view = null; vl = -1; if (card) card.className = ''; } else pictures(); }
+  if (cardT > 0) { if ((cardT -= dt) <= 0 || M.on || document.querySelector('#ui.mapup')) { cardT = 0; view = null; vl = -1; if (card) card.className = ''; document.documentElement.classList.remove('picking'); } else pictures(); }
   // on a phone: the button that changes the kind, and the big button says what it will make
   if (!tc) { if ((tcT -= dt) > 0) return; tcT = 1; tc = document.getElementById('tc'); if (!tc) return; }
   if (!tbtn) {
@@ -609,20 +616,22 @@ function owed() {
     const w = wallOf(h); if (w) { const p = P.wholeHeart({s: w.s, u: w.u, y: h.y}, h.sz || 1.3); p.settle(); shown.set(h, p); }      // its module did not come: a plain one, rather than a bare wall
   }
 }
+const near9 = q => (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2;
 function tickBack(dt, ms = Math.min(4, dt * 240)) {
   if (tile !== TILE.k) { tile = TILE.k; todo = graf().filter(g => g.k === tile); open.length = up.length = theirs.length = 0; rj = null; rT = age = 0; next = null; shown.clear(); oT = 0; }
   if (!rj && all && (oT -= dt) <= 0) { oT = .6; owed(); }
   if (!todo.length && !theirs.length && !rj) return;
   if (PL.on || PL.was || X.sten) { for (const j of rj ? [rj, ...theirs] : theirs) for (const p of j.sheets) { free(p); p.m.visible = true; } return; }    // never while you are painting
   // four thousandths of a second a frame at 60 a second, two at 120; half as much again for one you are standing at, but not on a phone
-  if (rj && !LITE && (rj.h.s.ax + rj.h.s.dx * rj.h.u - PL.x) ** 2 + (rj.h.s.az + rj.h.s.dz * rj.h.u - PL.z) ** 2 < 400) ms *= 1.5;
+  if (rj && rj.heart && near9(rj.rec) < 1600) ms *= 2.2;                  // one of the hearts that hold a street, and you are there: that should not be a bare wall for long
+  else if (rj && !LITE && (rj.h.s.ax + rj.h.s.dx * rj.h.u - PL.x) ** 2 + (rj.h.s.az + rj.h.s.dz * rj.h.u - PL.z) ** 2 < 400) ms *= 1.5;
   // the first ten seconds in a place are for getting your own walls back before you have walked up to them
   if ((age += dt) < 10) ms = Math.max(ms, 8);
   const until = performance.now() + ms;
   if (!rj) {
     if ((rT -= dt) > 0) return; rT = age < 10 ? .05 : .5;
-    let g = null, bd = 6400;
-    for (const q of todo) { const d = (q.x - PL.x) ** 2 + (q.z - PL.z) ** 2; if (d < bd && byId(q.kd)) { bd = d; g = q; } }
+    let g = null, bd = 6400;                       // the nearest first, those behind you after those in front
+    for (const q of todo) { const e = near9(q), d = (q.x - PL.x) * Math.sin(PL.yaw) + (q.z - PL.z) * Math.cos(PL.yaw) > 3 ? e * .4 + 3800 : e; if (e < 6400 && d < bd && byId(q.kd)) { bd = d; g = q; } }
     if (!g && theirs.length) {                     // yours first, then theirs
       const j = theirs.shift(); j.sheets = j.sheets.filter(p => P.patches.includes(p)); if (!j.sheets.length) return;
       j.plan = makePlan(j.kind, j.v, j.seed, j.team); j.cols = j.plan.cols; j.upto = j.plan.stages.length; j.more = 1; rj = j;
@@ -675,6 +684,7 @@ function tickBack(dt, ms = Math.min(4, dt * 240)) {
       } else if (rj.st < rj.plan.stages.length) open.push(rj); else up.push({...rj.h, w: rj.plan.w, h: rj.plan.h});
       rj = null; rT = .1; return;
     }
+    if (rj.kind.whole) { if (!rj.kind.whole(rj)) rj.st = rj.upto; continue; }
     const D = rj.plan.stages[rj.st].dabs, i1 = Math.min(D.length, rj.i + 2);
     lay(rj, rj.st, rj.i, i1); rj.i = i1;
     if (i1 >= D.length) { rj.st++; rj.i = 0; }
@@ -879,5 +889,5 @@ if (!OFF) {
   always.push(function backAtTitle(dt) { if (all && !X.on && M.on && M.kind === 'title' && X.scene) tickBack(dt, 9); });
   addEventListener('keydown', e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; if (e.code === keyOf()) cycle(); else if (e.code === keyOf('look', 'KeyY')) cycleLook(); });
   Promise.all(['g_letters', 'g_stencil', 'g_piece', 'g_hearts'].map(m => import(`./${m}.js`).catch(() => 0))).then(() => { all = 1; });
-  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, cycleLook, lookOf, shown, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
+  if (new URLSearchParams(location.search).has('test')) window.DES = {KINDS, chosen, room, upcoming, open, up, rival, graf, cycle, cycleLook, lookOf, place9, shown, state: () => ({todo: todo.length, theirs: theirs.length, rj: !!rj, tile})};
 }

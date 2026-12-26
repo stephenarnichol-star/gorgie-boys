@@ -144,7 +144,7 @@ export class Fan{
 let crew=0;
 // a few of them turn up round a corner (or just along the street, or exactly where they are told)
 export function spawn(team,n,o={}){let k;if(o.at)k={x:o.at[0],z:o.at[1]};else{const c=X.nodes.filter(k=>{const d=gap(k,PL);return o.near?d>8&&d<22:d>(o.min||42)&&d<(o.max||80)&&!(d<60&&clear(k.x,k.z,PL.x,PL.z))});if(!c.length)return[];k=pick(c)}crew++;const l=[],ks=RV.mix(team,n,o);
-  for(let i=0;i<n;i++){const s=o.r===undefined?1.5:o.r,[x,z]=openAt(k.x+(R()*2-1)*s,k.z+(R()*2-1)*s),f=new Fan(team,x,z,crew,{...o,slot:i,kind:ks[i]});if(!o.at)f.node=k;f.side=i%2?1:-1;if(o.yaw!==undefined)f.yaw=o.yaw;l.push(f)}return l}
+  for(let i=0;i<n;i++){const s=o.r===undefined?1.5:o.r,[x,z]=openAt(k.x+(R()*2-1)*s,k.z+(R()*2-1)*s),w=!i&&o.who,f=new Fan(team,x,z,crew,{...o,slot:i,kind:w?w.k:ks[i],name:w?w.b:o.name});if(w)RV.dub(f,w);if(!o.at)f.node=k;f.side=i%2?1:-1;if(o.yaw!==undefined)f.yaw=o.yaw;l.push(f)}return l}
 export const mates=()=>fans.filter(f=>f.team==='hearts');
 /* ---------- everyone else, just getting their messages in ---------- */
 // everybody this place needs, soonest first
@@ -159,7 +159,7 @@ const locals=()=>/^(easter-road|[34]_-[3-6]|5_-[2-6])$/.test(TILE.k)?'hibs':/^(a
 export function tickCrew(dt){const n=fans.length;if((ff-=dt)<0&&(n||X.flowAll)){ff=.45;flow.to(PL.x,PL.z)}
   for(const f of[...fans]){f.update(dt);if(f.gone||f.d>170&&!f.stay)f.remove()}folkTick(dt);matchTick(dt);RV.tick(dt);
   // nobody bothers you until there is a heart to be annoyed about
-  const riv=fans.filter(rival);if(X.on&&SV.hearts.length&&!X.job&&!X.quiet&&PL.down<=0&&!X.talk&&(gt-=dt)<0){gt=80+R()*60;const few=SV.hearts.length<3,m=few?2:PHN?3:5;if(riv.length<m){const l=spawn(locals(),Math.min(m-riv.length,few||PHN?1+(R()<.5?1:0):2+(R()<.5?1:0)));if(!l.length)gt=6}}
+  const riv=fans.filter(rival);if(X.on&&SV.hearts.length&&!X.job&&!X.quiet&&PL.down<=0&&!X.talk&&(gt-=dt)<0){const ez=RV.easy(),who=RV.comes();gt=(80+R()*60)*(ez?2:1);const few=SV.hearts.length<3,m=few?2:PHN?3:5;if(riv.length<m){const l=spawn(who&&who.m||locals(),ez?1:Math.min(m-riv.length,few||PHN?1+(R()<.5+.25*RV.grown()?1:0):2+(R()<.5?1:0)),{who,...(ez?{tier:0}:{})});if(!l.length)gt=6}}
   // the polis: only when somebody has really seen you and really phoned, and only if they can get here (polis.js)
   PO.tick(dt,POL)}
 const POL={spawn,openAt,streetAt,Flow};

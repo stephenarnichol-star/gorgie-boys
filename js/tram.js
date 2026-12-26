@@ -11,7 +11,7 @@ import {T as TILE} from './tile.js';
 import {dress,SIDE} from './render.js';
 import {SPEC,common,shineU} from './shine.js';
 import {LITE} from './pix.js';
-import {gong} from './sound.js';
+import {gong,tram as rumble} from './sound.js';
 import {fans,folk} from './state.js';
 let L=[],S=[],LEN=0,car=[],pos=0,v=0,wait=4,box=[],ST=[],nx=0;
 const inb=(x,z,m=0)=>x>-560-m&&x<680+m&&z>-520-m&&z<530+m;
@@ -136,7 +136,10 @@ export function tickTram(dt,pl,ding){if(W.under)W.under();if(!car.length)return;
   for(const c of car){const s=pos-c.o,ok=s-c.len/2>0&&s+c.len/2<LEN;c.m.visible=ok;if(!ok)continue;const f=at(s+c.len*.42),b=at(s-c.len*.42),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,hf=carY(...f),hb=carY(...b);c.m.position.set(x,(hf+hb)/2-.1,z);c.m.rotation.set(-Math.atan2(hf-hb,c.len*.84),Math.atan2(f[0]-b[0],f[1]-b[1]),0,'YXZ')}
   let i=0;for(const c of car){if(c.j)continue;const b=box[i++];b.v=v;if(!c.m.visible){b.z=1e6;continue}const y=c.m.rotation.y;b.x=c.m.position.x;b.z=c.m.position.z;b.fy=c.m.position.y+.1;b.ux=Math.sin(y);b.uz=Math.cos(y)}
   // whoever wants to cross the road looks out for it (walk.js, quiet)
-  W.tram=box.map(b=>({v,box:b}))}
+  W.tram=box.map(b=>({v,box:b}));if(pl&&(ht-=dt)<0){ht=.08;heard(pl)}}
+// what is heard of it: the nearest part of it, how fast it goes and comes nearer, and whether it is pulling away
+let ht=0,hv=0,push=0;function heard(pl){let d=999,b=null,X=0,Z=0;for(const q of box){if(q.z>9e5)continue;const dx=q.x-pl.x,dz=q.z-pl.z,u=Math.max(-q.l,Math.min(q.l,-(dx*q.ux+dz*q.uz))),x=dx+q.ux*u,z=dz+q.uz*u,e=Math.hypot(x,z,q.fy-(pl.fy??q.fy));if(e<d){d=e;b=q;X=x;Z=z}}
+  push+=((v>hv+.01?1:0)-push)*.2;hv=v;if(!b){rumble(999);return}d=Math.max(1,d);const l=Math.hypot(X,Z)||1,side=(X*Math.cos(pl.yaw)-Z*Math.sin(pl.yaw))/l*.8;rumble(d,side,v,push,-((v*b.ux-pl.vx)*X+(v*b.uz-pl.vz)*Z)/d)}
 // the heart in the setts where the Tolbooth door stood. Folk spit on it for luck.
 export let HEART=null;
 function heart(scene){if(TILE.k!=='castle')return;const x0=399.4,z0=-59.6,c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R=rng(1817),

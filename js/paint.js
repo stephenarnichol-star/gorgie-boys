@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import {dress} from './render.js';
 import {rayWall,W} from './world.js';
 import {LITE} from './pix.js';
+import {PACKED,letgo} from './bricks.js';
 export const patches=[];const QN=96,SZ=2.6,N=LITE?512:768,K=N/SZ,Z=N/768,ZZ=Z*Z,MOST=LITE?22:44,GR=LITE?.62:1;let scene,nm,chip;const box=new THREE.Box2(),spot=new THREE.Vector2();   // Z: how many of these points to one of the 768 the numbers below were tuned on
-export function initPaint(s,r){scene=s;chip=r;nm=W.M.stone.normalMap}
+export function initPaint(s,r){scene=s;chip=r;nm=W.M.stone.normalMap;if(PACKED)W.back=e=>{for(const p of patches)if(p.off&&Math.hypot(p.px-e.x,p.pz-e.z)<FAR)p.back()}}
 const heartIn=(x,y)=>{x*=1.22;y=y*1.18+.13;const a=x*x+y*y-.62;return a*a*a-x*x*y*y*y*1.55<=0}; // x,y in -1..1
 const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=60;i++)for(let j=-60;j<=60;j++)if(heartIn(i/50,j/50)){x0=Math.min(x0,i/50);x1=Math.max(x1,i/50);y0=Math.min(y0,j/50);y1=Math.max(y1,j/50)}for(let j=0;j<48;j++)for(let i=0;i<48;i++)TPL[j*48+i]=+heartIn(x0+(x1-x0)*(i+.5)/48,y1-(y1-y0)*(j+.5)/48)}
 
@@ -12,10 +13,12 @@ const TPL=new Uint8Array(48*48);{let x0=99,x1=-99,y0=99,y1=-99;for(let i=-60;i<=
 export const CAPS=[{n:'Skinny cap',a:.006,b:.011,q:.075},{n:'Standard cap',a:.010,b:.024,q:.17},{n:'Fat cap',a:.026,b:.047,q:.52}];
 const NZ=new Float32Array(65536);for(let i=0;i<65536;i++){let s=0;for(let k=0;k<3;k++)s-=Math.log(1-Math.random()*.9999);NZ[i]=s/3}
 const SCL={wall:1.9,stone:2,rubble:1.7,brick:1.6,smooth:3,dress:3,trim:3},CAV={wall:.6,stone:1,rubble:1,brick:.8,smooth:.3,dress:.3,trim:.3,metal:.15,shutter:.1};
+// what a sheet is reckoned on (6 MB): the names that are up before you come are done one after another, on the same one
+let slate=null;const FAR=220;
 let np=0;class Patch{
   constructor(s,u,y){this.s=s;this.u=u;this.y=y;this.px=s.ax+s.dx*u;this.pz=s.az+s.dz*u;this.team=null;this.bb=[N,N,-1,-1];this.sk=new Float32Array(QN*QN);this.dr=[];this.wetT=0;this.x0=u-SZ/2;this.y0=y-SZ/2;
-    this.ca=new Uint8Array(N*N*4);this.cb=new Uint8Array(N*N*2);this.ta=new THREE.DataTexture(this.ca,N,N);this.ta.colorSpace=THREE.SRGBColorSpace;this.tb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);this.sa=new THREE.DataTexture(this.ca,N,N);this.sb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);   // sa, sb: the same numbers again, to send a corner of them
-    for(const t of[this.ta,this.tb]){t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.needsUpdate=true}
+    this.a8=new Uint8Array(N*N*4);this.b8=new Uint8Array(N*N*2);this.z=null;this.still=0;this.ta=new THREE.DataTexture(this.ca,N,N);this.ta.colorSpace=THREE.SRGBColorSpace;this.tb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);this.sa=new THREE.DataTexture(this.ca,N,N);this.sb=new THREE.DataTexture(this.cb,N,N,THREE.RGFormat);   // sa, sb: the same numbers again, to send a corner of them
+    for(const t of[this.ta,this.tb]){t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.anisotropy=4;t.needsUpdate=true;if(PACKED)t.onUpdate=()=>{t.has=t.version}}
     this.wake();this.clean();
     // lay the paint over whatever is there: stone, door, glass, each at its own depth
     const P=[],U=[],U1=[],C=[],I=[],ar=(s.ar&&s.ar.length?s.ar:[[0,s.L,s.y0,s.y1,0,'rubble',0]]),slats=ar.some(a=>a[5]==='shutter'&&u>a[0]&&u<a[1]&&y>a[2]&&y<a[3]);
@@ -32,11 +35,26 @@ let np=0;class Patch{
     // keep memory in check: once there are a lot, the oldest stray marks weather away (hearts stay)
     if(patches.length>MOST){const i=patches.findIndex(p=>p!==this&&p.team!=='hearts'&&!p.dr.length&&p.wetT<=0);if(i>=0){const p=patches[i];patches.splice(i,1);p.m.removeFromParent();p.m.geometry.dispose();p.m.material.dispose();p.ta.dispose();p.tb.dispose()}}}
   clean(){this.d=[N,N,-1,-1]}
+  // the sheet as it was last sent. On the phone a sheet that has been dry for a while is folded: what is painted, in runs, and the one colour of the rest.
+  // A sheet was 1.5 MB and there are sixteen from the start; folded it is a fifth of that, and whoever asks for it gets it whole again
+  get ca(){if(!this.a8)this.unfold();this.still=0;return this.a8}
+  get cb(){if(!this.b8)this.unfold();this.still=0;return this.b8}
+  fold(far){if(!this.a8||this.cov||this.dr.length||this.wetT>0)return false;
+    const n=N*N,A=new Uint32Array(this.a8.buffer),B=new Uint16Array(this.b8.buffer);let base=0,i=0,m=0,r=0;for(i=0;i<n;i++)if(!B[i]&&A[i]>>>24===0){base=A[i];break}
+    for(i=0;i<n;){while(i<n&&A[i]===base&&!B[i])i++;if(i===n)break;r++;while(i<n&&(A[i]!==base||B[i])){i++;m++}}if(m>n*.6){this.still=-60;return false}
+    // (one that was done again behind your back goes to the chip first)
+    if(!far)for(const t of[this.ta,this.tb])if(t.has!==t.version)chip.initTexture(t);
+    const R=new Uint32Array(r*2),a=new Uint32Array(m),b=new Uint16Array(m);for(i=0,m=0,r=0;i<n;){while(i<n&&A[i]===base&&!B[i])i++;if(i===n)break;const s=i;while(i<n&&(A[i]!==base||B[i]))i++;R[r++]=s;R[r++]=i-s;a.set(A.subarray(s,i),m);b.set(B.subarray(s,i),m);m+=i-s}
+    this.z={base,R,a,b};letgo(this.a8);letgo(this.b8);this.a8=this.b8=null;for(const t of[this.ta,this.tb,this.sa,this.sb])t.image.data=null;return true}
+  unfold(){const{base,R,a,b}=this.z;this.z=null;this.still=0;const A=new Uint32Array(N*N).fill(base),B=new Uint16Array(N*N);for(let i=0,m=0;i<R.length;i+=2){A.set(a.subarray(m,m+R[i+1]),R[i]);B.set(b.subarray(m,m+R[i+1]),R[i]);m+=R[i+1]}
+    this.a8=new Uint8Array(A.buffer);this.b8=new Uint8Array(B.buffer);this.ta.image.data=this.sa.image.data=this.a8;this.tb.image.data=this.sb.image.data=this.b8}
+  away(){this.off=true;this.m.layers.disableAll();this.ta.dispose();this.tb.dispose()}
+  back(){this.off=false;this.m.layers.set(0);if(this.z)this.unfold();this.ta.needsUpdate=this.tb.needsUpdate=true}
   // what has changed since the last picture, and (bb) everywhere there has ever been paint
   mark(a,b,c,d){this.wide(this.d,a,b,c,d);this.wide(this.bb,a,b,c,d)}
   all(){this.d=[0,0,N-1,N-1]}
   wide(D,a,b,c,d){if(a<D[0])D[0]=Math.max(0,a);if(b<D[1])D[1]=Math.max(0,b);if(c>D[2])D[2]=Math.min(N-1,c);if(d>D[3])D[3]=Math.min(N-1,d)}
-  wake(){if(this.cov)return;const n=N*N;this.cov=new Float32Array(n);this.film=new Float32Array(n);this.wet=new Float32Array(n);this.col=new Float32Array(n*3);if(this.used)for(let i=0;i<n;i++){this.cov[i]=this.ca[i*4+3]/255;const f=this.cb[i*2]/255;this.film[i]=f*f*4;this.wet[i]=this.cb[i*2+1]/255;for(let k=0;k<3;k++)this.col[i*3+k]=this.ca[i*4+k]}}
+  wake(){if(this.cov)return;const n=N*N;this.still=0;if(slate&&!this.used){[this.cov,this.film,this.wet,this.col]=slate;slate=null;this.cov.fill(0);this.film.fill(0);this.wet.fill(0);this.col.fill(0);return}this.cov=new Float32Array(n);this.film=new Float32Array(n);this.wet=new Float32Array(n);this.col=new Float32Array(n*3);if(this.used){const A=this.ca,B=this.cb;for(let i=0;i<n;i++){this.cov[i]=A[i*4+3]/255;const f=B[i*2]/255;this.film[i]=f*f*4;this.wet[i]=B[i*2+1]/255;for(let k=0;k<3;k++)this.col[i*3+k]=A[i*4+k]}}}
   sleep(){this.cov=this.film=this.wet=this.col=null}
   // the whole sheet takes the colour, with nothing on it yet, so that no edge of the paint fades into black
   first(c){if(this.used)return;this.used=1;const q=this.col;q.set(c);for(let n=3;n<q.length;n*=2)q.copyWithin(n,0,n);new Uint32Array(this.ca.buffer).fill(c[0]|c[1]<<8|c[2]<<16)}
@@ -127,9 +145,13 @@ function soft(x,px,f){if('filter'in x){x.filter=`blur(${px}px)`;f(x);x.filter='n
 let tc;export function rivalTag(h,team,word){const p=new Patch(h.s,h.u,h.y);if(!tc){tc=document.createElement('canvas');tc.width=tc.height=N}const x=tc.getContext('2d',{willReadFrequently:true}),c=COL[team];x.clearRect(0,0,N,N);x.save();x.translate(N/2,N/2);x.rotate((Math.random()-.5)*.2);x.font=`900 ${Math.min(285,990/word.length)*Z}px "Segoe Print","Ink Free","Comic Sans MS","Chalkboard SE","Marker Felt",cursive`;x.textAlign='center';x.textBaseline='middle';x.lineJoin=x.lineCap='round';x.strokeStyle='rgba(0,0,0,.30)';soft(x,9*Z,x=>{x.lineWidth=26*Z;x.strokeText(word,0,0)});soft(x,3*Z,x=>{x.lineWidth=12*Z;x.strokeStyle='rgba(0,0,0,.95)';x.strokeText(word,0,0)});x.restore();const D=x.getImageData(0,0,N,N).data;
   p.first(c);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=D[(j*N+i)*4+3]/255;if(a>.01)p.put((N-1-j)*N+i,a*(.9+.5*a)*(1+(NZ[(j*761+i*31)&65535]-1)*(1-.74*a)*GR),c)}
   for(let i=0;i<9;i++){for(let t=0;t<40;t++){const X=Math.floor(N*(.12+Math.random()*.76)),Y=Math.floor(N*(.36+Math.random()*.3));if(p.cov[Y*N+X]>.75){p.dr.push({x:X,y:Y,m:8+Math.random()*34,v:0,c,age:0,ph:Math.random()*9});break}}}
-  p.team=team;p.tag=Math.min(2.3,word.length*.36);p.settle();return p}
+  p.team=team;p.tag=Math.min(2.3,word.length*.36);const a=[p.cov,p.film,p.wet,p.col];p.settle();if(PACKED&&!p.cov)slate=a;return p}
 export function scrub(p,team){for(let i=0;i<9;i++){const a=Math.random()*SZ-SZ/2;for(let t=0;t<1;t+=.025)p.dot(p.u+(t-.5)*SZ*.8,p.y+Math.sin(t*9+a)*.35+a*.12,.10,COL[team],1.1)}p.team=team}
-export const tickPaint=dt=>{for(const p of patches)if(p.cov)p.tick(dt)};
+let folds=0;export const tickPaint=dt=>{for(const p of patches)if(p.cov)p.tick(dt);if(!PACKED||(folds+=dt)<.4)return;
+  // now and then one dry sheet is folded, never two in a picture. A name further off than FAR is smaller than four points of the screen: its pictures leave the chip until you come nearer.
+  // Whoever is there all at once (a cab, a knock-out, a cut in a film) finds them up already: world.js calls W.back before that picture is drawn
+  slate=null;const e=W.eye;for(const p of patches){const d=Math.hypot(p.px-e.x,p.pz-e.z),far=d>FAR+20;if(p.off&&d<FAR){p.back();break}
+    if(!p.off&&far&&p.z)p.away();else if(p.a8&&!p.cov&&(p.still+=folds)>(far?2:12)&&p.fold(far)){if(far)p.away();break}}folds=0};
 /* paint in the air: droplets fly from the nozzle, slow down, and the finest hang about and drift off */
 let air,ai=0,fly=0;const AN=900,ap=new Float32Array(AN*3),av=new Float32Array(AN*3),al=new Float32Array(AN),aw=new Float32Array(AN),as=new Float32Array(AN);
 export function initAir(sc){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(ap,3));g.setAttribute('sz',new THREE.BufferAttribute(as,1));g.setAttribute('life',new THREE.BufferAttribute(al,1));

@@ -13,6 +13,7 @@ import {SV,save,soak} from './save.js';
 import {T as TILE} from './tile.js';
 import {aimDir,ray,nozzle} from './body.js';
 import {pan,rival,speak,on,scatter} from './crew.js';
+import {robbed} from './rivals.js';
 import {finish,refuse} from './claims.js';
 import {lifted,door,released,gripped,tug,grabWord,indoors} from './polis.js';
 import {HEART} from './tram.js';
@@ -26,18 +27,20 @@ on.hurt=(d,f,ux,uz,heavy)=>{if(PL.down>0||!X.on)return'none';if(PL.safe>0)return
   // guard up at the last moment and you catch him cold
   if(!heavy&&PL.block&&PL.bt<.32){S.block();f.open=1.4;f.hit(9,-ux,-uz,3,PL,'counter');f.p.stag=1;f.cd=1.9;f.tok=0;PL.st=Math.min(100,PL.st+18);PL.atk=9;X.slow=.11;jolt(.1);did('block');nag('Counter! Hit him now.',0,8);PL.open=1.4;return'counter'}
   if(!heavy&&PL.block&&PL.st>8){PL.st-=14;jolt(.12);S.block();did('block');PL.hp-=soak(d*.12);f.cd+=.25;return'block'}
-  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=soak(d*(PL.block?.55:1));kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?5.4:2.2);PL.vz+=uz*(heavy?5.4:2.2);if(BK.on&&PL.hp>0)spill(Math.max(BK.v*.6,heavy?5:0),ux,uz,'hit');if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked');return'hit'};
+  jolt(heavy?.75:.45);PL.hurt=1;S.hit(0,1);PL.combo=0;PL.hp-=soak(d*(PL.block?.55:1));kick((R()-.5)*.10,heavy?.10:.05);PL.vx+=ux*(heavy?5.4:2.2);PL.vz+=uz*(heavy?5.4:2.2);if(BK.on&&PL.hp>0)spill(Math.max(BK.v*.6,heavy?5:0),ux,uz,'hit');if(f)hurtFrom(f.x,f.z);if(PL.hp<=0)floored('kicked',f);return'hit'};
 on.knock=(v,dx,dz)=>struck(v,dx,dz);BUMP.floored=k=>floored(k);BUMP.drop=()=>drop();
 const FELL={kicked:['You took a kicking.',n=>n?`They went through your pockets. \u2212\u00a3${n}`:'There was nothing in them.',10],car:['Knocked down.',()=>'Look both ways.',0],police:['Lifted.',(n,L)=>`A night in the cells at ${L.n}.`+(n?` Fine \u00a3${n}${L.k>1?', wi\u2019 the assault':''}.`:' They let you off the fine.'),25],steward:['Flung out.',()=>'Out the castle gate by the ear.',0],fell:['That was a long way down.',()=>'You landed on a tourist. They were very nice about it.',0]};
 // you go down: slow, muffled, then a card, then you wake up somewhere
-export function floored(kind){if(PL.down>0||X.falling)return;X.falling=1;if(BK.on){BK.on=false;S.rideSound(0,1,0,0)}drop();PL.down=4;PL.hp=0;PL.nab=0;PL.arrest=0;ring(0);X.slow=.5;X.slowK=.25;S.muffle(1);S.duck(.6);S.bad();const L=kind==='police'?lifted():null,[a,b,c]=FELL[kind],n=Math.min(c*(L?L.k:1),SV.quid);SV.quid-=n;save();
-  setTimeout(()=>card(a,b(n,L),1.9,()=>{respawn(kind);S.muffle(0);S.duck(1);X.falling=0},()=>{const w=folk.find(f=>f.d<14);if(w&&kind==='kicked')speak(w,'down');if(L)released()}),560)}
-export function respawn(kind){const j=hook.fail(kind),h=j||kind==='police'&&door()||X.home();if(!j)scatter();Object.assign(PL,{x:h[0],z:h[1],yaw:h[2],pitch:0,hp:j&&X.hp0||60,st:100,can:100,heat:0,arrest:0,nab:0,down:0,hurt:0,vx:0,vz:0,fy:undefined,cd:undefined,dash:0,stun:0});BK.on=false;if(!j)Object.assign(BK,{x:h[0]+1.4,z:h[1]+.6,yaw:h[2],v:0,y:footY(h[0]+1.4,h[1]+.6)})}
+export function floored(kind,f){if(PL.down>0||X.falling)return;X.falling=1;if(BK.on){BK.on=false;S.rideSound(0,1,0,0)}drop();PL.down=4;PL.hp=0;PL.nab=0;PL.arrest=0;ring(0);X.slow=.5;X.slowK=.25;S.muffle(1);S.duck(.6);S.bad();const L=kind==='police'?lifted():null,[a,b,c]=FELL[kind],n=Math.min(c*(L?L.k:1),SV.quid),nm=kind==='kicked'?robbed(f,n):'';SV.quid-=n;save();
+  setTimeout(()=>card(a,nm?`${nm} went through your pockets. \u2212\u00a3${n}`:b(n,L),1.9,()=>{respawn(kind);S.muffle(0);S.duck(1);X.falling=0},()=>{const w=folk.find(f=>f.d<14);if(w&&kind==='kicked')speak(w,'down');if(L)released()}),560)}
+export function respawn(kind){const j=hook.fail(kind),h=j||kind==='police'&&door()||X.home();if(!j)scatter();Object.assign(PL,{x:h[0],z:h[1],yaw:h[2],pitch:0,hp:j&&X.again&&X.again.cap||60,st:100,can:100,heat:0,arrest:0,nab:0,down:0,hurt:0,vx:0,vz:0,fy:undefined,cd:undefined,dash:0,stun:0});BK.on=false;if(!j)Object.assign(BK,{x:h[0]+1.4,z:h[1]+.6,yaw:h[2],v:0,y:footY(h[0]+1.4,h[1]+.6)})}
 export function drop(){X.sten=null;S.spray(false);PL.on=PL.was=false;PL.block=0;mouse.l=mouse.r=0}
 /* ---------- giving it ---------- */
 const ahead=(far,cone)=>{const fx=-Math.sin(PL.yaw),fz=-Math.cos(PL.yaw);let b=null;for(const f of fans){if(f.state==='down'||f.state==='sit'||f.team==='hearts'||f.state==='hold'&&f.calm)continue;const dx=f.x-PL.x,dz=f.z-PL.z,d=Math.hypot(dx,dz)||.01,c=(dx*fx+dz*fz)/d;if(d>far||c<cone)continue;const s=c-d*.2;if(!b||s>b.s)b={s,f,d,dx:dx/d,dz:dz/d}}return b};
 export const facing=()=>{const b=ahead(3.4,.8);return b&&(b.f.state==='chase'||X.t-(b.f.hurtAt||-9)<3)?b.f:null};
-export function punch(dt){if(PL.atk<.3||PL.st<6||PL.down>0||PL.stun>0||PL.mode!=='fists')return;PL.atk=PL.atk-.3<dt?PL.atk-.3:0;PL.side*=-1;PL.st-=8;PL.hitAt=.12;S.whoosh();const b=ahead(3.2,.64);PL.as=b?{f:b.f,t:.28,s:cl(b.d-1.2,0,.6)}:null}
+export function punch(dt){if(PL.atk<.3||PL.st<6||PL.down>0||PL.stun>0||PL.mode!=='fists')return;PL.atk=PL.atk-.3<dt?PL.atk-.3:0;PL.side*=-1;PL.st-=8;PL.hitAt=.12;S.whoosh();const b=ahead(3.2,.64);PL.as=b?{f:b.f,t:.28,s:cl(b.d-1.2,0,.6)}:null;
+  // on a phone the thumb that hits is the thumb that turns you: a punch at nobody brings you round to whoever is at you, the one with his fist back first
+  if(!b&&touch()){let n=null,v=9;for(const f of fans)if(rival(f)&&f.state==='chase'&&f.tg===PL&&f.d<2.9){const e=f.d-(f.wu>0?2:0);if(e<v){v=e;n=f}}if(n)PL.as={f:n,t:.3,s:0,w:4}}}
 function strike(){const b=ahead(1.9,.7);if(!b){PL.combo=0;return}PL.combo++;const big=PL.combo%3===0||PL.open>0;const r=b.f.hit(big?26:13+R()*4,b.dx,b.dz,big?7:2.2,PL,PL.open>0?'big':'punch');PL.open=0;did('punch');
   if(r==='cover'){PL.st=Math.max(0,PL.st-10);PL.stun=.35;PL.combo=0;kick(PL.side*.03,.01);nag('He\u2019s covering up. Shove him.',0,9);return}
   kick(-PL.side*(big?.035:.016),big?.028:.010);jolt(big?.28:.13);X.slow=Math.max(X.slow||0,r==='ko'?.16:big?.10:.045);/* the last one going down gets a moment to himself */if(r==='ko'&&!X.boss&&!fans.some(f=>f.state==='chase'&&f.tg===PL&&f.d<16)){X.slow=.62;X.slowK=.3}if(!X.job)PL.heat=Math.min(100,PL.heat+2.2)}
@@ -68,7 +71,7 @@ export function player(dt){{const k=Math.exp(-dt*11);PL.ky=(PL.ky||0)*k;PL.kp=(P
   // square on to a car, a bin or a post your feet take you round it (below)
   if(PL.rd&&mv&&f>.2){const v=Math.min(sp*.85,3.4);tx=ux*sp*.5-uz*PL.rd*v;tz=uz*sp*.5+ux*PL.rd*v}weigh(tx,tz,dt);const pv=PL.vx*ux+PL.vz*uz;if(PL.dash>0){const v=12*(PL.dash+dt*.5)/.35;PL.vx=PL.dx*v;PL.vz=PL.dz*v}
   let wx=PL.x,wz=PL.z;if(inside(wx,wz)){const o=outOf(wx,wz);if(o){PL.x=wx=o.x;PL.z=wz=o.z;PL.fy=undefined}}
-  if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);PL.yaw+=cl(q,-2.44*dt,2.44*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
+  if(PL.as){const a=PL.as;a.t-=dt;if(a.t<=0||a.f.state==='down')PL.as=null;else{const dx=a.f.x-PL.x,dz=a.f.z-PL.z,d=Math.hypot(dx,dz)||1,q=turn(Math.atan2(-dx,-dz),PL.yaw);const w=a.w||2.44;PL.yaw+=cl(q,-w*dt,w*dt);if(a.s>0&&d>1.15){const m=Math.min(a.s,2.6*dt);a.s-=m;PL.x+=dx/d*m;PL.z+=dz/d*m}}}
   const q={x:PL.x+PL.vx*dt,z:PL.z+PL.vz*dt};go(q,wx,wz,.36);if(W.wet(q.x,q.z)&&!W.wet(wx,wz))bank(q,wx,wz);/* what you push against has stopped you for a tenth of a second: is there a way round? A wall you lean on, or somebody painting or boxing, stays where he is */{const mx=q.x-wx,mz=q.z-wz,on=mx*ux+mz*uz;if(mv&&f>.2&&dt>0&&!spray&&!PL.block&&!(PL.dash>0)&&!PL.as&&!W.room&&on<pv*dt*.97&&on<sp*dt*.25){PL.sq=(PL.sq||0)+dt;if(PL.sq>.1){PL.sq=0;const side=(mz*ux-mx*uz)/(sp*dt);PL.rd=past(q.x,q.z,ux,uz,.36,PL.rd||(side>.1?1:side<-.1?-1:0));PL.rt=.05}}else{PL.sq=0;if(PL.rd&&((PL.rt-=dt)<0||!mv))PL.rd=0}}PL.x=q.x;PL.z=q.z;scale(PL,wx,wz);halted(wx,wz,dt);hook.edge(PL,PL.yaw);
   const v=Math.hypot(PL.vx,PL.vz),ob=PL.bob;if(v>.4)did('walk');if(!(PL.jy>0))PL.bob+=v*dt*Math.PI*stepsPerM(v);if(Math.floor(PL.bob/Math.PI)!==Math.floor(ob/Math.PI)&&v>.6&&!(PL.dash>0)){S.step(run,ground());PL.kp=(PL.kp||0)-(run?.008:.003);PL.ky=(PL.ky||0)+(R()-.5)*(run?.006:.002)}
   puffs(dt,run?-5.5/(1+up('legs')*.3):(PL.block?4:17)*(1+up('legs')*.18));if(PL.hitAt>0){PL.hitAt-=dt;if(PL.hitAt<=0)strike()}

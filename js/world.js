@@ -1,5 +1,5 @@
 // Builds one district of Edinburgh from data/t.
-import {turn} from './turn.js';
+import {turn,wiped} from './turn.js';
 import {landmark,landmarkMat,prep,dress2 as landTop} from './landmark.js';
 import {civic} from './civic.js';
 import './mile.js';
@@ -35,7 +35,8 @@ import {memorial} from './memorial.js';
 import {leadMat,ROCK,fetchCastle,inCastle,close as rock,level,heightTex,lay,yards,castle} from './castle.js';
 import {hill,inPark,onHill,top as hillTop,park,hillMat} from './hill.js';
 import {isModern,modernFace} from './modern.js';
-import {pack} from './pack.js';
+import {pack,packOne,packRest} from './pack.js';
+import {PACKED,Pile,own,swept,letgo,sentOff} from './bricks.js';
 import {initOcc,look,hide,all} from './occlude.js';
 import {GREEN,LAND,GRASSAT,blades,bump,bars} from './yard.js';
 import {floorMap,feet,FOOT} from './floor.js';
@@ -68,9 +69,20 @@ class MB{constructor(mat){this.k=0;this.m=0;this.ck=0;this.cm=0;this.thin=THIN.h
     i=k*2;for(let q=0;q<8;q++)U[i+q]=u[q];X[m]=X[m+3]=k;X[m+1]=k+1;X[m+2]=X[m+4]=k+2;X[m+5]=k+3;this.k=k+4;this.m=m+6}
   tri(T,N,Uv,col){const k=this.k,m=this.m;this.room(k+3,m+3);for(let q=0;q<3;q++){const n=N[0].length?N[q]:N,i=(k+q)*3,o=(k+q)*4,t=T[q],w=Uv[q];this.P[i]=t[0];this.P[i+1]=t[1];this.P[i+2]=t[2];this.C[i]=col[0];this.C[i+1]=col[1];this.C[i+2]=col[2];this.N[o]=B8(n[0]);this.N[o+1]=B8(n[1]);this.N[o+2]=B8(n[2]);this.U[(k+q)*2]=w[0];this.U[(k+q)*2+1]=w[1];this.X[m+q]=k+q}this.k=k+3;this.m=m+3}
   geo(){const g=new THREE.BufferGeometry(),k=this.k,A=(a,n)=>new THREE.BufferAttribute(a.subarray(0,k*n),n),x=this.X.subarray(0,this.m);g.setAttribute('position',A(this.P,3));g.setAttribute('normal',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(this.N.subarray(0,k*4),4),3,0,true));g.setAttribute('uv',A(this.U,2));g.setAttribute('color',A(this.C,3));g.setIndex(new THREE.BufferAttribute(k<65536?new Uint16Array(x):x,1));return g}}
-// once the chip has a shape for good, the copy in memory goes
-const gone=new Float32Array(0);export const drop=g=>{const f=function(){this.array=gone};for(const k in g.attributes){const a=g.attributes[k];if(a.isInterleavedBufferAttribute)a.data.onUpload(f);else a.onUpload(f)}if(g.index)g.index.onUpload(f);return g};
-const WRAP={};export const mb=(mat,x,z)=>{const o=OLD[mat];if(o){const w=WRAP[mat]||(WRAP[mat]={quad(a,b,c,d,n,u,col){this.m.quad(a,b,c,d,n,u.map(v=>v*o[1]),wc(o[0],col.map(v=>v*o[3]),o[2]))},tri(P,N,U,col){this.m.tri(P,N,U.map(q=>q.map(v=>v*o[1])),wc(o[0],col.map(v=>v*o[3]),o[2]))}});w.m=mb('wall',x,z);return w}if(W.grab)return W.grab(mat,x,z);const C=BIG[mat]||CH,k=mat+'|'+Math.floor(x/C)+'|'+Math.floor(z/C);let c=chunks[k];if(!c){c=chunks[k]=new MB(mat);if(mat==='trim'){const d=mb('dress',x,z);c.f=d.f||(d.f=new MB())}}return c};
+// the same on the phone, into pages (bricks.js)
+class MP extends Pile{constructor(mat){super(0);this.thin=THIN.has(mat)}
+  quad(a,b,c,d,n,u,col){
+    if(this.thin){let x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2],e=x*x+y*y+z*z;x=a[0]-d[0];y=a[1]-d[1];z=a[2]-d[2];e=Math.min(e,x*x+y*y+z*z);if(e<(n[1]>.9||n[1]<-.9?.068:.0156)){const up=a[1]-H(a[0],a[2]);if(up>3.1&&n[1]>.7||up>5.2&&e<.0042||up>9)return;(this.f||(this.f=new MP())).quad(a,b,c,d,n,u,col);return}}
+    const p=this.page(4),k=p.k,P=p.P,N=p.N,U=p.U,C=p.C,f=n.length===4,x=f?0:B8(n[0]),y=f?0:B8(n[1]),z=f?0:B8(n[2]),r=col[0],g=col[1],l=col[2];let i=k*3,o=k*4;p.k=k+4;
+    P[i]=a[0];P[i+1]=a[1];P[i+2]=a[2];P[i+3]=b[0];P[i+4]=b[1];P[i+5]=b[2];P[i+6]=c[0];P[i+7]=c[1];P[i+8]=c[2];P[i+9]=d[0];P[i+10]=d[1];P[i+11]=d[2];
+    for(let q=0;q<4;q++,i+=3,o+=4){C[i]=r;C[i+1]=g;C[i+2]=l;N[o]=x;N[o+1]=y;N[o+2]=z}
+    if(f){o=k*4;for(const e of n){N[o]=B8(e[0]);N[o+1]=B8(e[1]);N[o+2]=B8(e[2]);o+=4}}
+    i=k*2;for(let q=0;q<8;q++)U[i+q]=u[q]}
+  tri(T,N,Uv,col){const p=this.page(3),k=p.k;p.k=k+3;for(let q=0;q<3;q++){const n=N[0].length?N[q]:N,i=(k+q)*3,o=(k+q)*4,t=T[q],w=Uv[q];p.P[i]=t[0];p.P[i+1]=t[1];p.P[i+2]=t[2];p.C[i]=col[0];p.C[i+1]=col[1];p.C[i+2]=col[2];p.N[o]=B8(n[0]);p.N[o+1]=B8(n[1]);p.N[o+2]=B8(n[2]);p.U[(k+q)*2]=w[0];p.U[(k+q)*2+1]=w[1]}}}
+const Mb=PACKED?MP:MB;
+// once the chip has a shape for good, the copy in memory goes (mine: at once, for nobody else reads those arrays)
+const gone=new Float32Array(0);export const drop=(g,mine)=>{const f=function(){if(mine&&PACKED)letgo(this.array);this.array=gone};for(const k in g.attributes){const a=g.attributes[k];if(a.isInterleavedBufferAttribute)a.data.onUpload(f);else a.onUpload(f)}if(g.index)g.index.onUpload(f);return g};
+const WRAP={};export const mb=(mat,x,z)=>{const o=OLD[mat];if(o){const w=WRAP[mat]||(WRAP[mat]={quad(a,b,c,d,n,u,col){this.m.quad(a,b,c,d,n,u.map(v=>v*o[1]),wc(o[0],col.map(v=>v*o[3]),o[2]))},tri(P,N,U,col){this.m.tri(P,N,U.map(q=>q.map(v=>v*o[1])),wc(o[0],col.map(v=>v*o[3]),o[2]))}});w.m=mb('wall',x,z);return w}if(W.grab)return W.grab(mat,x,z);const C=BIG[mat]||CH,k=mat+'|'+Math.floor(x/C)+'|'+Math.floor(z/C);let c=chunks[k];if(!c){c=chunks[k]=new Mb(mat);if(mat==='trim'){const d=mb('dress',x,z);c.f=d.f||(d.f=new Mb())}}return c};
 export const MAT={};const M=MAT;
 let CRAG=`{vec2 cr0=(vWp.xz-ROCKXZ)/vec2(215.,150.);float ck=1.-smoothstep(.75,1.05,length(cr0)+(texture2D(sootMap,vWp.xz*.02).r-.4)*.5);float st=1.-smoothstep(mix(.66,.80,ck),mix(.82,.945,ck),normalize(vWn).y+(texture2D(sootMap,vWp.xz*.05+vWp.y*.03).g-.4)*.35);if(st>.01){vec2 a=vec2(vWp.x+vWp.z*.6,vWp.y),b=vec2(vWp.x-vWp.z*.8,vWp.y);
   float r1=texture2D(macro,a*vec2(.11,.035)).g+texture2D(macro,b*vec2(.31,.09)).g,r2=texture2D(sootMap,a*vec2(.09,.05)).g+texture2D(sootMap,b*vec2(.5,.22)).g*.7,cr=smoothstep(.30,.62,r2);
@@ -185,7 +197,7 @@ function materials(r){if(/^(-?[01]_-?[01]|murrayfield|easter-road)$/.test(TILE.k
      float sh=shop||kd==1?0.:.5*smoothstep(.09,0.,sz.y*.5-.024-p.y)*step(p.y,sz.y*.5-.024)+.45*smoothstep(.16,0.,sz.y-.05-p.y);`,
     vpars:'varying vec2 vMapUvM,vKs;',vbegin:'vMapUvM=uv;vKs=vec2(floor(color.b),floor(fract(color.b)*256.));',fpars:`varying vec2 vMapUvM,vKs;uniform sampler2D rooms,goods;float HA(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
       float BAR(float d,float w,float f){return clamp((min(d+w,.5*f)-max(d-w,-.5*f))/f,0.,1.);}float BOX(vec2 f,vec2 s,vec2 w){vec2 q=clamp((s-abs(f))/w+.5,0.,1.);return q.x*q.y;}`,
-    rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*vec3(1.,.93,.82);',
+    rough:'roughnessFactor=mix(.045,.55,fr);',emissive:'totalEmissiveRadiance+=room*(1.-fr)*vec3(1.,.93,.82);if(DUSK<1.&&!shop&&kd!=1)totalEmissiveRadiance+=step(.56,fract(sd*43.7))*(1.-DUSK)*(1.-fr)*mix(vec3(1.,.58,.25),vec3(1.,.76,.50),fract(sd*17.3))*(room*5.+cu*cc*.5+.10);', // at the bells two in five have a light on
     // each pane leans its own way by a degree or so, which is why no two in a real street show the same bit of sky
     spec:`{// the opening is a hand deep: what its head and its sides keep from the sun and from the sky, near or far
       float oc_=1.;if(!shop&&!wide&&kd!=1){vec3 sn_=vec3(${SUN.toArray().map(v=>v.toFixed(4)).join(',')});vec2 e_=p+.12*vec2(dot(sn_,tg),sn_.y)/max(dot(sn_,normalize(vWn)),.07),fq=max(fw,vec2(.004));float lit_=clamp((sz.y-e_.y)/fq.y+.5,0.,1.)*clamp((sz.x-e_.x)/fq.x+.5,0.,1.)*clamp(e_.x/fq.x+.5,0.,1.);
@@ -441,8 +453,8 @@ async function props(scene,map){const R=rng(9);
 
 }
 // how far off each thing is, and whether something taller stands in front of it: an eighth of the list a picture, or the lot at once
-let part=0;const PARTS=LITE?4:8,lp=new THREE.Vector3();
-export function lod(p,big,now){if(big){lod1(p);all();part=0;return}if(now){lp.copy(p);look(p);for(const l of W.lod)one(l,p);hide(0,1);part=0;return}
+let part=0;const PARTS=LITE?4:8,lp=W.eye=new THREE.Vector3();
+export function lod(p,big,now){if(big){lod1(p);all();part=0;return}if(now){lp.copy(p);look(p);W.back&&W.back(p);for(const l of W.lod)one(l,p);hide(0,1);part=0;return}
   if(!part){lp.copy(p);look(p)}const n=W.lod.length;for(let i=Math.floor(n*part/PARTS),e=Math.floor(n*(part+1)/PARTS);i<e;i++)one(W.lod[i],lp);hide(part,PARTS);part=(part+1)%PARTS}
 // on a phone the small things are drawn to 70 % of the distance; a near copy and its far stand-in still meet
 const nearer=LITE?v=>v<=200?v*.7:v:v=>v;
@@ -450,16 +462,30 @@ function one(l,p){const m=l[0],f=nearer(l[1]),s=m.wS||m.boundingSphere||m.geomet
 function lod1(p){for(const[m,f]of W.lod){const s=m.wS||m.boundingSphere||m.geometry.boundingSphere,d=Math.hypot(s.center.x-p.x,s.center.y-p.y,s.center.z-p.z)-s.radius,u=m.userData;if(m.isInstancedMesh&&u.sh===undefined)u.sh=m.castShadow;m.visible=m.isInstancedMesh?((u.near!==undefined&&!(u.car&&d>300))||(u.sd&&!(f===38)&&d<650)||(f===170&&!u.sd&&d<260)):f>=200&&!(m.userData.fine&&d>m.userData.fine);if(u.sh)m.castShadow=u.near!==undefined&&d<900}if(W.blades)W.blades.visible=false}
 /* On a phone nothing is kept that cannot be seen: a small thing that is only drawn from so many metres away, and stands further than that from every place you can walk to.
    After a start that ran out of room (LD.lean) the small things go altogether. */
-function unseen(){const lean=!!(window.LD&&LD.lean),L=W.lod;let k=0,n=0,c=0;for(const l of L){const m=l[0],f=l[1];if(f<200&&!m.isInstancedMesh&&!m.children.length&&m.userData.near===undefined&&m.geometry){const s=m.wS||m.boundingSphere||m.geometry.boundingSphere;if(s){const x=s.center.x,z=s.center.z,e=Math.hypot(Math.max(0,CORE[0]-x,x-CORE[1]),Math.max(0,CORE[2]-z,z-CORE[3]))-s.radius;if(e>f+15||lean&&f<=100){n++;c+=m.geometry.attributes.position.count;m.removeFromParent();m.geometry.dispose();continue}}}L[k++]=l}L.length=k;W.unseen=[n,c]}
+const beyond=(s,f)=>{if(!(f<200))return false;const x=s.center.x,z=s.center.z,e=Math.hypot(Math.max(0,CORE[0]-x,x-CORE[1]),Math.max(0,CORE[2]-z,z-CORE[3]))-s.radius;return e>f+15};export const hidden=(s,f)=>beyond(s,f)||!!(window.LD&&LD.lean)&&f<=100;export const left=[0,0];
+// a batch of small things goes when it is out of sight for good (on the phone), but for those the wide map draws from above (lod1). Not by LD.lean: many a batch
+// is the near half of a pair, and a hedge would be gone as you came up to it
+const dull=(m,f)=>PACKED&&m.isInstancedMesh&&f!==170&&m.userData.near===undefined&&(!m.userData.sd||f===38)&&beyond(m.boundingSphere,f);
+function unseen(){const L=W.lod;let k=0,[n,c]=left;for(const l of L){const m=l[0],f=l[1];if(dull(m,f)){m.removeFromParent();m.dispose();continue}if(f<200&&!m.isInstancedMesh&&!m.children.length&&m.userData.near===undefined&&m.geometry){const s=m.wS||m.boundingSphere||m.geometry.boundingSphere;if(s){if(hidden(s,f)){n++;c+=m.geometry.attributes.position.count;m.removeFromParent();m.geometry.dispose();continue}}}L[k++]=l}L.length=k;W.unseen=[n,c]}
 export async function build(scene,r){
-  const map=W.map=await loadTile();await fetchCastle(map);gb=map.b;const ra=rasters(map);H=await park(raised(level(decked(heights(map),map,ra),gb),map),map);W.H=H;U.hgt.value=rock()||onHill()?heightTex(map,H):heightMap(map);U.gb.value.set(gb[0],gb[1],gb[2],gb[3]);
-  U.openMap.value=floorMap(map,ra,lay(ra,gb,{image:await bitmap(`data/t/${TILE.k}.webp`,0)}));
-  gd=ra.d;gw=ra.w;gh=ra.h;GREEN.value=ra.green;W.turf=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh?Math.max(ra.green.image.data[(j*gw+i)*4],ra.green.image.data[(j*gw+i)*4+1])/255:0};W.wet=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh&&ra.wet[j*gw+i]===1};
+  const map=W.map=await loadTile();await fetchCastle(map);gb=map.b;const ra=rasters(map);H=await park(raised(level(decked(heights(map),map,ra),gb),map),map);W.H=H;U.hgt.value=rock()||onHill()?sentOff(heightTex(map,H)):heightMap(map);U.gb.value.set(gb[0],gb[1],gb[2],gb[3]);
+  U.openMap.value=sentOff(floorMap(map,ra,lay(ra,gb,{image:await bitmap(`data/t/${TILE.k}.webp`,0)})));
+  gd=ra.d;gw=ra.w;gh=ra.h;GREEN.value=ra.green;let tf=null;sentOff(ra.green,d=>{tf=new Uint8Array(gw*gh);const w=gw,h=gh,x0=gb[0],z0=gb[2],lw=new Uint8Array(w*h+7>>3);for(let i=0;i<tf.length;i++){tf[i]=Math.max(d[i*4],d[i*4+1]);if(d[i*4]>70)lw[i>>3]|=1<<(i&7)}
+    // (walk.js still asks where the lawns are when it measures a pavement you come near to: one bit a square metre is kept, for the same answer as cars.js gives)
+    if(W.lawnAt)W.lawnAt=(x,z)=>{const i=Math.min(h-1,Math.max(0,Math.floor(z-z0)))*w+Math.min(w-1,Math.max(0,Math.floor(x-x0)));return(lw[i>>3]>>(i&7)&1)===1}});W.turf=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]),o=j*gw+i;return i>=0&&j>=0&&i<gw&&j<gh?(tf?tf[o]:Math.max(ra.green.image.data[o*4],ra.green.image.data[o*4+1]))/255:0};W.wet=(x,z)=>{const i=Math.floor(x-gb[0]),j=Math.floor(z-gb[2]);return i>=0&&j>=0&&i<gw&&j<gh&&ra.wet[j*gw+i]===1};
   materials(r);kirkMat();landmarkMat();leadMat();planStadium(map);planBowl(map);planRail(map);shadeRail(U.openMap.value,gb,ra.green,map.rails);ground(map);huts(map);rank(map,(x,z)=>streetKind(x,z,zoneAt(x,z,TILE.name)));map.B.forEach((b,i)=>building(b,b.ix??i,map.shops[b.ix??i]));buildBowl(scene);buildStadium(scene);await castle(scene);memorial(scene,map);railBridges();track(map);hill(scene);await civic(scene);await wallsReady();
   const[ac,ak]=signSheet(),at=new THREE.CanvasTexture(ac);at.colorSpace=THREE.SRGBColorSpace;at.anisotropy=8;at.repeat.y=ak;at.offset.y=1-ak;at.sharp=1;at.onUpdate=()=>{at.onUpdate=null;at.image={width:ac.width,height:ac.height};ac.width=ac.height=1};M.sign=dress(new THREE.MeshStandardMaterial({map:at,vertexColors:true,roughness:.5}),{});
   {const c=document.createElement('canvas');c.width=2048;c.height=320;const x=c.getContext('2d');const lk=stadLook()||{bg:'#333',sign:'STADIUM'};x.fillStyle=lk.bg;x.fillRect(0,0,2048,160);x.fillStyle='#efe7d6';x.font='800 132px "Arial Narrow",Arial';x.textAlign='center';x.textBaseline='middle';x.letterSpacing='22px';x.fillText(lk.sign,1024,88);x.translate(0,160);x.clearRect(0,0,2048,160);x.fillStyle='#2b3034';x.fillText(lk.sign,1024,88);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;M.stad=dress(new THREE.MeshStandardMaterial({map:t,alphaTest:.4,vertexColors:true,roughness:.45}),{})}
   W.sun=SUN.toArray();cars(scene,map);bars(scene,map);blades(scene);W.st=furniture(scene,map);rails(scene,map);await detail(scene);feet(scene);
-  let tris=0;for(const k in chunks){const mat=k.split('|')[0],fn=chunks[k].f;if(fn&&fn.m&&!fn.done){fn.done=1;const q=turn(new THREE.Mesh(fn.geo(),M[mat]),H);q.receiveShadow=true;q.castShadow=true;q.userData.sh=true;q.userData.sd=26;q.userData.sliver=1;q.matrixAutoUpdate=false;q.geometry.computeBoundingSphere();q.geometry.computeBoundingBox();W.lod.push([q,LITE?46:72]);scene.add(q);drop(q.geometry)}if(!chunks[k].m){delete chunks[k];continue}const g=chunks[k].geo();tris+=g.index.count/3;const m=turn(new THREE.Mesh(g,M[mat]),H);m.receiveShadow=true;m.castShadow=!['word','tac','tset','trk','line','tag','dmg','patch','cover','litter','sign','track','setts','grass','bank','yard','pave','kerb','fall','iron','road','water','door','shutter','stad','clear','stain','fence','aerial','area'].includes(mat);{const sd={cope:60,trim:38,dress:110,paint:60,plank:70,metal:90,smooth:110}[mat];if(sd){m.userData.sh=true;m.userData.sd=sd}}m.matrixAutoUpdate=false;{const fi={smooth:240,dress:240,paint:240,plank:260,kerb:380,line:520}[mat];if(fi)m.userData.fine=fi}if(mat==='line')m.renderOrder=2;if(mat==='stain'){m.renderOrder=.5;m.receiveShadow=false}if(mat==='dmg'||mat==='patch')m.renderOrder=1;if(mat==='cover'||mat==='litter')m.renderOrder=.4;if(mat==='tag')m.renderOrder=2.5;g.computeBoundingSphere();g.computeBoundingBox();drop(g);const lim={word:160,tac:120,cope:300,smooth:320,dress:320,trim:120,paint:430,line:260,kerb:300,plank:260,dmg:70,stain:95,patch:90,cover:46,litter:LITE?20:34,tag:80,glass:420,fall:55,iron:70,fence:200,aerial:170,area:110,sheet:240}[mat];if(lim)W.lod.push([m,lim]);scene.add(m);delete chunks[k]}
+  // a finished piece: turned (turn.js), set up, and on the phone packed at once (pack.js), which leaves nothing of what it was made of. Paints with few corners stay as they are
+  const LIM={word:160,tac:120,cope:300,smooth:320,dress:320,trim:120,paint:430,line:260,kerb:300,plank:260,dmg:70,stain:95,patch:90,cover:46,litter:LITE?20:34,tag:80,glass:420,fall:55,iron:70,fence:200,aerial:170,area:110,sheet:240},many=new Map();
+  if(PACKED)for(const k in chunks){const c=chunks[k],m=M[k.split('|')[0]];many.set(m,(many.get(m)||0)+c.k+(c.f&&!c.f.seen?c.f.k:0));if(c.f)c.f.seen=1}
+  const made=(p,mat,far)=>{const g=p.geo();if(PACKED){p.free(1);g.computeBoundingSphere();if(far&&hidden(g.boundingSphere,far)){left[0]++;left[1]+=g.attributes.position.count;return null}}return turn(new THREE.Mesh(g,M[mat]),H)},
+    kept=(m,thin)=>{const g=m.geometry;if(!PACKED)drop(g);else if(!(many.get(m.material)>=15000&&packOne(m,thin)))drop(own(g),1)};
+  let tris=0;for(const k in chunks){const mat=k.split('|')[0],fn=chunks[k].f;if(fn&&fn.m&&!fn.done){fn.done=1;const q=made(fn,mat,LITE?46:72);if(q){q.receiveShadow=true;q.castShadow=true;q.userData.sh=true;q.userData.sd=26;q.userData.sliver=1;q.matrixAutoUpdate=false;q.geometry.computeBoundingSphere();q.geometry.computeBoundingBox();W.lod.push([q,LITE?46:72]);kept(q,1);scene.add(q)}}if(!chunks[k].m){delete chunks[k];continue}const lim=LIM[mat];tris+=chunks[k].m/3;const m=made(chunks[k],mat,lim);if(!m){delete chunks[k];continue}const g=m.geometry;m.receiveShadow=true;m.castShadow=!['word','tac','tset','trk','line','tag','dmg','patch','cover','litter','sign','track','setts','grass','bank','yard','pave','kerb','fall','iron','road','water','door','shutter','stad','clear','stain','fence','aerial','area'].includes(mat);{const sd={cope:60,trim:38,dress:110,paint:60,plank:70,metal:90,smooth:110}[mat];if(sd){m.userData.sh=true;m.userData.sd=sd}}m.matrixAutoUpdate=false;{const fi={smooth:240,dress:240,paint:240,plank:260,kerb:380,line:520}[mat];if(fi)m.userData.fine=fi}if(mat==='line')m.renderOrder=2;if(mat==='stain'){m.renderOrder=.5;m.receiveShadow=false}if(mat==='dmg'||mat==='patch')m.renderOrder=1;if(mat==='cover'||mat==='litter')m.renderOrder=.4;if(mat==='tag')m.renderOrder=2.5;g.computeBoundingSphere();g.computeBoundingBox();if(lim)W.lod.push([m,lim]);kept(m);scene.add(m);delete chunks[k]}
   W.tris=tris;
+  if(PACKED){swept();wiped()}
   W.city=await city(scene);
-  await props(scene,map);W.M=M;if(LITE)unseen();initOcc(scene,map,gb);if(!/[?&]nopack/.test(location.search))W.packed=pack(scene,null,LITE?null:grid(),footY);return W}
+  await props(scene,map);W.M=M;if(LITE)unseen();initOcc(scene,map,gb);if(!/[?&]nopack/.test(location.search))W.packed=PACKED?packRest(scene):pack(scene,null,LITE?null:grid(),footY);
+  // lists that only the builders read: they are done with now
+  if(PACKED){for(const k of['rail','pots','bar'])W[k]=[];map.G=map.slab=null}return W}

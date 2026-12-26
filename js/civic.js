@@ -2,12 +2,14 @@
 // West Register House, the George Street bronzes, the Mound's two temples, Calton Hill and the rest.
 // Every landmark becomes a near mesh, a mesh of small things only drawn close by, and one light mesh for the skyline that is never switched off.
 import * as THREE from 'three';
-import {W,H,MAT,rng,addSeg} from './world.js';
+import {W,H,MAT,rng,addSeg,drop,hidden,left} from './world.js';
 import {wc0} from './stone.js';
 import {dress} from './render.js';
 import {T as TILE} from './tile.js';
 import {kit,face,win,row,seg} from './masonry.js';
 import {turn} from './turn.js';
+import {PACKED,Pile,own as keep,swept} from './bricks.js';
+import {packOne} from './pack.js';
 export const lin=h=>[1,3,5].map(i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<.04045?c/12.92:((c+.055)/1.055)**2.4});
 /* ---------- one material for all of it: the town's own stone, plus copper, bronze, slate, lead, paint, dark glass, gilt and granite ---------- */
 const KD={copper:1,bronze:2,paint:3,slate:4,lead:5,glass:6,gold:7,granite:8};
@@ -38,21 +40,32 @@ class Geo{constructor(m){this.st=m==='civic';this.p=[];this.n=[];this.u=[];this.
     g.setAttribute('position',new F(this.p,3));g.setAttribute('normal',new THREE.BufferAttribute(N8,4,true));g.setAttribute('uv',new F(this.u,2));g.setAttribute('color',new F(this.c,3));g.setIndex(k<65536?new THREE.Uint16BufferAttribute(this.x,1):new THREE.Uint32BufferAttribute(this.x,1));
     g.computeBoundingSphere();g.computeBoundingBox();for(const q in g.attributes)g.attributes[q].onUpload(sent);g.index.onUpload(sent);return g}}
 const GONE=new Float32Array(0);function sent(){this.array=GONE}
+// the same on the phone, into pages (bricks.js). p and x are for bumps(), one piece at a time
+const I8=v=>Math.max(-127,Math.min(127,Math.round(v*127)));let PP=new Float64Array(0),XX=new Uint32Array(0);
+class Geo2 extends Pile{constructor(m){super(1);this.st=m==='civic'}
+  quad(a,b,c,d,n,u,col){if(TN&&this.st)col=TN(n,col);const s=Math.round(u[0]/60)*60,t=Math.abs(n[1])>.8||Math.abs(u[1])>90?Math.round(u[1]/60)*60:0,q=this.page(4),k=q.k,P=q.P,U=q.U,C=q.C,N=q.N,x=I8(n[0]),y=I8(n[1]),z=I8(n[2]);q.k=k+4;let i=k*3,o=k*4;
+    P[i]=a[0];P[i+1]=a[1];P[i+2]=a[2];P[i+3]=b[0];P[i+4]=b[1];P[i+5]=b[2];P[i+6]=c[0];P[i+7]=c[1];P[i+8]=c[2];P[i+9]=d[0];P[i+10]=d[1];P[i+11]=d[2];for(let e=0;e<4;e++,i+=3,o+=4){C[i]=col[0];C[i+1]=col[1];C[i+2]=col[2];N[o]=x;N[o+1]=y;N[o+2]=z}
+    i=k*2;for(let e=0;e<8;e+=2){U[i+e]=u[e]-s;U[i+e+1]=u[e+1]-t}}
+  tri(P,N,U,col){const own=N[0].length;if(TN&&this.st&&!col[0].length)col=own?N.map(n=>TN(n,col)):TN(N,col);const s=Math.round(U[0][0]/60)*60,t=Math.abs(U[0][1])>60&&Math.abs((own?N[0]:N)[1])>.8||Math.abs(U[0][1])>90?Math.round(U[0][1]/60)*60:0,q=this.page(3),k=q.k;q.k=k+3;
+    for(let e=0;e<3;e++){const i=(k+e)*3,o=(k+e)*4,p=P[e],n=own?N[e]:N,c=col[0].length?col[e]:col;q.P[i]=p[0];q.P[i+1]=p[1];q.P[i+2]=p[2];q.C[i]=c[0];q.C[i+1]=c[1];q.C[i+2]=c[2];q.N[o]=I8(n[0]);q.N[o+1]=I8(n[1]);q.N[o+2]=I8(n[2]);q.U[(k+e)*2]=U[e][0]-s;q.U[(k+e)*2+1]=U[e][1]-t}}
+  get p(){const n=this.k*3;if(PP.length<n+1536)PP=new Float64Array(Math.ceil(n*1.3)+1536);let o=0;for(const q of this.l){PP.set(q.P,o);o+=q.k*3}return PP.subarray(0,n)}
+  get x(){if(XX.length<this.m)XX=new Uint32Array(Math.ceil(this.m*1.3));let a=0,x=0;for(const q of this.l)for(let i=0;i<q.f;i++){const n=q.F[i];for(let e=2;e<n;e++){XX[x++]=a;XX[x++]=a+e-1;XX[x++]=a+e}a+=n}return XX.subarray(0,this.m)}}
+const GEO=PACKED?Geo2:Geo,size=g=>PACKED?g.m/3:g.x.length/3;
 // a landmark may tone its stone by the way it faces: tone:[in the shade, in full sun] (the sun never moves, and full sun bleaches pale stone)
 let TN=null;const toner=([a,b])=>(n,c)=>{const l=4*Math.floor(c[0]*.25+.01);if(l>396)return c;const s=4*Math.floor(c[1]*.25+.01),f=a+(b-a)*(n[1]>.7?.4:Math.max(0,n[2]*.853-n[0]*.522));return[l+Math.min(1.9,(c[0]-l)*f),s+Math.min(1.9,(c[1]-s)*f),Math.min(1.9,c[2]*f)]};
 // a big building is kept in pieces of so many metres: what lies behind you, below the skyline of the houses, or too far off for its small things can then be left out
 class Cells{constructor(s,x=0,z=0){this.s=s;this.o=[x,z];this.m=new Map()}
-  at(x,z){const s=this.s,k=s?Math.floor((x-this.o[0])/s+.5)*4096+Math.floor((z-this.o[1])/s+.5):0;let g=this.m.get(k);if(!g)this.m.set(k,g=new Geo('civic'));return g}
+  at(x,z){const s=this.s,k=s?Math.floor((x-this.o[0])/s+.5)*4096+Math.floor((z-this.o[1])/s+.5):0;let g=this.m.get(k);if(!g)this.m.set(k,g=new GEO('civic'));return g}
   quad(a,b,c,d,n,u,col){this.at((a[0]+c[0])/2,(a[2]+c[2])/2).quad(a,b,c,d,n,u,col)}
   tri(P,N,U,col){this.at((P[0][0]+P[1][0]+P[2][0])/3,(P[0][2]+P[1][2]+P[2][2])/3).tri(P,N,U,col)}
-  get n(){let n=0;for(const g of this.m.values())n+=g.x.length/3;return n}
+  get n(){let n=0;for(const g of this.m.values())n+=size(g);return n}
   // the pieces as things to draw; crumbs go to the nearest piece that is worth a draw call of its own
-  list(min){const l=[...this.m.values()].map(g=>{let x=0,z=0;const p=g.p,n=p.length/3;for(let i=0;i<p.length;i+=3){x+=p[i];z+=p[i+2]}return{g,x:x/n,z:z/n,t:g.x.length/3}}).sort((a,b)=>b.t-a.t);
-    while(l.length>1&&l[l.length-1].t<min){const a=l.pop();let b,d=1e9;for(const q of l){const e=(q.x-a.x)**2+(q.z-a.z)**2;if(e<d){d=e;b=q}}const k=b.g.p.length/3;for(const f of['p','n','u','c'])for(const v of a.g[f])b.g[f].push(v);for(const v of a.g.x)b.g.x.push(v+k);b.t+=a.t}
-    return l.map(q=>q.g.geo())}}
+  list(min){const l=[...this.m.values()].map(g=>{let x=0,z=0;const p=g.p,n=p.length/3;for(let i=0;i<p.length;i+=3){x+=p[i];z+=p[i+2]}return{g,x:x/n,z:z/n,t:size(g)}}).sort((a,b)=>b.t-a.t);
+    while(l.length>1&&l[l.length-1].t<min){const a=l.pop();let b,d=1e9;for(const q of l){const e=(q.x-a.x)**2+(q.z-a.z)**2;if(e<d){d=e;b=q}}if(PACKED){b.g.join(a.g);b.t+=a.t;continue}const k=b.g.p.length/3;for(const f of['p','n','u','c'])for(const v of a.g[f])b.g[f].push(v);for(const v of a.g.x)b.g.x.push(v+k);b.t+=a.t}
+    return l.map(q=>PACKED?q.g:q.g.geo())}}
 let CELL={};
 let B=null,D=1,FINE=0,F={x:0,y:0,z:0,s:1,ux:1,uz:0,vx:0,vz:1},R=null,SOOT=3,SMK=.70,LIVE=1;
-const to=m=>{const k=FINE&&D?'fine':D?'near':'far',s=B[k];return s[m]||(s[m]=m==='civic'?new Cells(...(CELL[k]||[0])):new Geo(m))};
+const to=m=>{const k=FINE&&D?'fine':D?'near':'far',s=B[k];return s[m]||(s[m]=m==='civic'?new Cells(...(CELL[k]||[0])):new GEO(m))};
 // the town's other builders ask for their old materials; here they are told what those are made of
 const turnc={wall:c=>c,dress:c=>c,trim:c=>c,smooth:c=>wc0(13,c.map(v=>v*SMK),SOOT),paint:c=>kd('paint',c),metal:c=>kd('paint',c.map(v=>v*.2)),slate:c=>kd('slate',c.map(v=>v*.105)),sheet:c=>kd('lead',c),iron:c=>kd('paint',c)};
 const OWN=new Set(['glass','lancet','lead','dial','bronze','door','plank','slat']),FARC={glass:kd('glass',[.026,.030,.036]),lancet:kd('glass',[.026,.030,.036]),lead:kd('glass',[.026,.030,.036]),dial:kd('paint',[.70,.68,.60]),bronze:kd('paint',[.20,.145,.105]),door:kd('paint',[.05,.04,.04]),plank:kd('paint',[.16,.11,.07])};
@@ -262,19 +275,20 @@ const TAKEN=[],taken=(x,z)=>TAKEN.some(q=>(x-q[0])**2+(z-q[1])**2<q[2]*q[2]);
 /* ---------- from lists of faces to things on the screen ---------- */
 // sights.js has small models of these for the far view, so they are only drawn here when they stand close to your district
 const SMALL=/^(Bank of|Scott Mon|Balmoral|Nelson|National Mon|City Obs|City Dome|Dugald|Burns|Political|Melville|St Andrew's and|West Reg|St John's|St Cuthbert's Ch|Caledonian)/;
-const NEAR=280,
+const NEAR=280,VX=new THREE.Vector3(),
   // how far a neighbour's landmark is from the part of this district you can walk in (910 by 670 m)
   edge=L=>{const b=W.map.b;return Math.hypot(Math.max(0,Math.abs(L.lx-(b[0]+b[1])/2)-455),Math.max(0,Math.abs(L.lz-(b[2]+b[3])/2)-335))};
 // sph: the ball its distance is measured by; without one, the ball round the thing itself. A piece (own) is judged by the whole building's ball, but left out of the picture by its own
-function mesh(scene,g,mat,far,near,sd,sph,own){const m=turn(new THREE.Mesh(g,mat),H);m.matrixAutoUpdate=false;m.receiveShadow=true;m.castShadow=!!sd;if(!own)m.userData.noocc=1;if(sd){m.userData.sh=true;m.userData.sd=sd}if(near)m.userData.near=near;if(sph&&own){const b=sph.clone();Object.defineProperty(m,'wS',{get:()=>b,set(){}})}else if(sph)g.boundingSphere=sph.clone();W.lod.push([m,far]);scene.add(m);return m}
+function mesh(scene,g,mat,far,near,sd,sph,own){if(PACKED){const p=g;g=p.geo();p.free();g.computeBoundingSphere();g.computeBoundingBox();if(!near&&hidden(sph||g.boundingSphere,far)){left[0]++;left[1]+=g.attributes.position.count;return null}}const m=turn(new THREE.Mesh(g,mat),H);m.matrixAutoUpdate=false;m.receiveShadow=true;m.castShadow=!!sd;if(!own)m.userData.noocc=1;if(sd){m.userData.sh=true;m.userData.sd=sd}if(near)m.userData.near=near;if(sph&&own){const b=sph.clone();Object.defineProperty(m,'wS',{get:()=>b,set(){}})}else if(sph)g.boundingSphere=sph.clone();W.lod.push([m,far]);if(PACKED&&!(mat===MAT.civic&&packOne(m)))drop(keep(g),1);scene.add(m);return m}
 export async function civic(scene){const t0=performance.now(),out={near:{},fine:{},far:{}};let tris=[0,0,0],n=0;
   TAKEN.length=0;W.civicAt=taken;for(const L of LM){if(!L.on&&edge(L)>(L.see??(L.r<7||SMALL.test(L.n)?450:800)))continue;for(const q of L.clr||[[L.x,L.z,Math.min(24,L.r*.8)]])TAKEN.push(q);const g0=L.on?(L.a??H(L.lx,L.lz)):L.a;if(g0===undefined)continue;R=rng(Math.abs(Math.round(L.x*7+L.z*13)));
     const run=(det)=>{D=det;FINE=0;frame(L.lx,g0,L.lz,L.yaw);HUB[0]=L.lx;HUB[1]=L.lz;HUB[2]=g0;L.g=(u,v)=>{const p=P(u,0,v);return L.on?H(p[0],p[2])-g0:0};kit(0,0);W.grab=grab;TN=L.tone?toner(L.tone):null;try{L.draw(L)}catch(e){console.error('civic '+L.n,e)}finally{W.grab=TN=null}};
     B={near:{},fine:{},far:{}};CELL=L.on?{near:L.r>26?[42,L.lx,L.lz]:0,fine:L.r>18?[26,L.lx,L.lz]:0}:{far:[420]};const d0=DECK.length;if(L.on)run(1);const B1=B;if(L.on)L.nb=bumps(B1.near,g0,d0,L.wall?0:'castle');B=L.on?B1:out;const o0=out.far.civic?.n||0;run(0);if(!L.on){globalThis.REACH?.push([L.n,edge(L),(out.far.civic?.n||0)-o0]);continue}
-    const pos=[];const far=B1.far.civic,near=B1.near.civic;if(!near||!far)continue;const G1=near.list(700),G0=far.list(1)[0],bb=new THREE.Box3(),s=new THREE.Sphere();for(const g of[...G1,G0])bb.union(g.boundingBox);bb.getCenter(s.center);for(const g of[...G1,G0]){const p=g.attributes.position.array;for(let i=0;i<p.length;i+=3){const d=(p[i]-s.center.x)**2+(p[i+1]-s.center.y)**2+(p[i+2]-s.center.z)**2;if(d>s.radius)s.radius=d}}s.radius=Math.sqrt(s.radius);const lim=(L.near||NEAR)*.52,T=l=>l.reduce((n,g)=>n+g.index.count/3,0);
+    const pos=[];const far=B1.far.civic,near=B1.near.civic;if(!near||!far)continue;const G1=near.list(700),G0=far.list(1)[0],bb=new THREE.Box3(),s=new THREE.Sphere();for(const g of[...G1,G0])if(PACKED){const p=g.p,F=Math.fround;for(let i=0;i<p.length;i+=3)bb.expandByPoint(VX.set(F(p[i]),F(p[i+1]),F(p[i+2])))}else bb.union(g.boundingBox);bb.getCenter(s.center);for(const g of[...G1,G0]){const p=PACKED?g.p:g.attributes.position.array,F=Math.fround;for(let i=0;i<p.length;i+=3){const d=(F(p[i])-s.center.x)**2+(F(p[i+1])-s.center.y)**2+(F(p[i+2])-s.center.z)**2;if(d>s.radius)s.radius=d}}s.radius=Math.sqrt(s.radius);const lim=(L.near||NEAR)*.52,T=PACKED?l=>0:l=>l.reduce((n,g)=>n+g.index.count/3,0);
     for(const g of G1)mesh(scene,g,MAT.civic,lim,0,L.sd||170,s,1);mesh(scene,G0,MAT.civic,1e5,lim,0,s,1);tris[0]+=T(G1);tris[2]+=T([G0]);n+=1+G1.length;L.t=[T(G1),T([G0])];
-    if(B1.fine.civic){const l=B1.fine.civic.list(500);if(l.length>1)for(const g of l)mesh(scene,g,MAT.civic,Math.max(45,(L.fine||95)*.7),0,40,null,1);else mesh(scene,l[0],MAT.civic,L.fine||95,0,40,s,1);tris[1]+=T(l);n+=l.length}for(const b of['near','fine'])for(const k in B1[b])if(k!=='civic'){const g=B1[b][k].geo();mesh(scene,g,MAT[k],b==='fine'?95:lim,0,0,s);tris[b==='fine'?1:0]+=g.index.count/3;n++}}
-  if(out.far.civic)for(const g of out.far.civic.list(1500)){mesh(scene,g,MAT.civic,1e5,0,0);tris[2]+=g.index.count/3;n++}
+    if(B1.fine.civic){const l=B1.fine.civic.list(500);if(l.length>1)for(const g of l)mesh(scene,g,MAT.civic,Math.max(45,(L.fine||95)*.7),0,40,null,1);else mesh(scene,l[0],MAT.civic,L.fine||95,0,40,s,1);tris[1]+=T(l);n+=l.length}for(const b of['near','fine'])for(const k in B1[b])if(k!=='civic'){const g=PACKED?B1[b][k]:B1[b][k].geo();tris[b==='fine'?1:0]+=PACKED?g.m/3:0;mesh(scene,g,MAT[k],b==='fine'?95:lim,0,0,s);tris[b==='fine'?1:0]+=PACKED?0:g.index.count/3;n++}}
+  if(out.far.civic)for(const g of out.far.civic.list(1500)){tris[2]+=PACKED?g.m/3:0;mesh(scene,g,MAT.civic,1e5,0,0);tris[2]+=PACKED?0:g.index.count/3;n++}
+  if(PACKED)swept(),PP=new Float64Array(0),XX=new Uint32Array(0);
   if(DECK.length){const D0=W.deck,K=new Map(),k=(a,b)=>Math.floor(a/12)*8192+Math.floor(b/12);for(const q of DECK)for(let i=Math.floor((q.x-q.r)/12);i<=Math.floor((q.x+q.r)/12);i++)for(let j=Math.floor((q.z-q.r)/12);j<=Math.floor((q.z+q.r)/12);j++){const e=i*8192+j;K.has(e)?K.get(e).push(q):K.set(e,[q])}W.deck=(x,z)=>{const c=K.get(k(x,z));if(c){let m;for(const q of c){const y=q.at(x,z);if(y!==undefined&&(m===undefined||y>m))m=y}if(m!==undefined)return m}return D0?D0(x,z):undefined}}
   W.civ={near:tris[0]|0,fine:tris[1]|0,far:tris[2]|0,meshes:n,ms:Math.round(performance.now()-t0),n:LM.filter(l=>l.on).map(l=>l.n),t:LM.filter(l=>l.on&&l.t).map(l=>l.t)};D=1;B=null}
 /* ---------- roman capitals for inscriptions and roof signs: every letter is a few bars, slopes and bows ---------- */

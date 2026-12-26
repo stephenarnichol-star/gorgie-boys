@@ -3,11 +3,20 @@
 // quarter from those that come into sight first to those that come last. The order is written down twice, once from each end, so that whatever
 // can be seen from any one place always lies in one run, and one run is still one call. Nothing that could be seen is left out.
 import * as THREE from 'three';
+import {PACKED} from './bricks.js';
 const EPS=.03,LOW=2.4;
 export const turned={n:0,ms:0,off:0};
+// what the sorting is worked out on: on the phone the same slate every time, wiped by writing over it
+const LISTS=m=>[new Int32Array(m/3),new Uint8Array(m/3),new Float32Array(m),new Float32Array(m/3),new Uint8Array(m/3)];let SL=null,SN=0;
+const slate=m=>{if(!PACKED)return LISTS(m);if(m>SN)SL=LISTS(SN=Math.ceil(m*1.3/3)*3);return SL};export const wiped=()=>{SL=null;SN=0};
+// the runs and their planes in one row of numbers a piece, and not in some fifty small lists, of which the castle had a hundred thousand for as long as you were there.
+// A quarter: its runs from the last to the first, [how much is in sight, -1, height] or [how much, how many planes, the planes], and -1 at its end
+function row(Q){let n=0;for(const q of Q){n++;for(const r of q)n+=r.top?3:2+r.p.length}const V=new Float32Array(n),S=[];let i=0;
+  for(const q of Q){S.push(i);for(let k=q.length-1;k>=0;k--){const r=q[k];V[i++]=r.n;if(r.top){V[i++]=-1;V[i++]=r.hy}else{V[i++]=r.p.length/4;V.set(r.p,i);i+=r.p.length}}V[i++]=-1}return{V,S}}
+const seen=(V,i,x,y,z,far)=>{for(;;){const n=V[i];if(n<0)return 0;const c=V[i+1];i+=2;if(c<0){if(y>V[i++]+far)return n;continue}for(const e=i+c*4;i<e;i+=4)if(V[i]*x+V[i+1]*y+V[i+2]*z>V[i+3]-EPS)return n}};
 // g: a fresh geometry of world.js; H: height of the ground. Gives back what aim() needs, or null when it is not worth it
 export function order(g,H){if(!g.index||g.index.count<900||g.groups.length||g.drawRange.start||g.attributes.position.isInterleavedBufferAttribute)return null;const P=g.attributes.position.array,X=g.index.array,m=X.length;
-  const nu=new Int32Array(m/3),q=new Uint8Array(m/3),nn=new Float32Array(m),key=new Float32Array(m/3),cl=new Uint8Array(m/3);let U=0,c4=0,s4=0,cx=0,cy=0,cz=0;
+  const[nu,q,nn,key,cl]=slate(m);let U=0,c4=0,s4=0,cx=0,cy=0,cz=0;
   for(let i=0;i<m;){const a=X[i]*3,b=X[i+1]*3,c=X[i+2]*3,quad=i+5<m&&X[i+3]===X[i]&&X[i+4]===X[i+2],d=quad?X[i+5]*3:a;
     // the side a face shows is settled by the way its corners go round, as the chip does it
     let ux=P[c]-P[a],uy=P[c+1]-P[a+1],uz=P[c+2]-P[a+2],vx,vy,vz;if(quad){vx=P[d]-P[b];vy=P[d+1]-P[b+1];vz=P[d+2]-P[b+2]}else{vx=ux;vy=uy;vz=uz;ux=P[b]-P[a];uy=P[b+1]-P[a+1];uz=P[b+2]-P[a+2]}
@@ -26,11 +35,11 @@ export function order(g,H){if(!g.index||g.index.count<900||g.groups.length||g.dr
       R.push({n,top,hy,p:Float32Array.from([...pm.values()].flat())});s=e}return{l,R,n}});
   const hz=HZ.reduce((s,u)=>s+q[u],0),n=Q[0].n+Q[1].n+Q[2].n+Q[3].n+hz,Y=new X.constructor(n*2);let o=0;const put=u=>{const i=nu[u];for(let j=0;j<q[u];j++)Y[o++]=X[i+j]},up=l=>{for(let i=0;i<l.length;i++)put(l[i])},dn=l=>{for(let i=l.length-1;i>=0;i--)put(l[i])};
   dn(Q[3].l);dn(Q[0].l);up(HZ);up(Q[1].l);up(Q[2].l);dn(Q[1].l);dn(Q[2].l);up(HZ);up(Q[3].l);up(Q[0].l);
-  return{index:Y,n,hz,R:Q.map(q=>q.R),N:Q.map(q=>q.n),cx,cz}}
+  const R=Q.map(q=>q.R);return{index:Y,n,hz,R:PACKED?row(R):R,N:Q.map(q=>q.n),cx,cz}}
 // how much of each quarter is in sight from x,y,z
 const vis=(R,x,y,z,far)=>{for(let i=R.length-1;i>=0;i--){const r=R[i];if(r.top){if(y>r.hy+far)return r.n;continue}const p=r.p;for(let k=0;k<p.length;k+=4)if(p[k]*x+p[k+1]*y+p[k+2]*z>p[k+3]-EPS)return r.n}return 0},A4=[0,0,0,0];
 // the run to draw: [start, count]
-export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
+export function run(o,x,y,z,out){const far=.05*Math.max(0,Math.hypot(x-o.cx,z-o.cz)-45),N=o.N,V=A4;if(PACKED)for(let c=0;c<4;c++)V[c]=seen(o.R.V,o.R.S[c],x,y,z,far);else for(let c=0;c<4;c++)V[c]=vis(o.R[c],x,y,z,far);
   // first writing: 3 back, 0 back, flat ones, 1 on, 2 on. Second: 1 back, 2 back, flat ones, 3 on, 0 on
   const s=V[3]?N[3]-V[3]:N[3]+N[0]-V[0],j=N[3]+N[0]+o.hz,e=V[2]?j+N[1]+V[2]:j+V[1],s2=V[1]?N[1]-V[1]:N[1]+N[2]-V[2],j2=N[1]+N[2]+o.hz,e2=V[0]?j2+N[3]+V[0]:j2+V[3];
   if(e-s<=e2-s2){out.start=s;out.count=e-s}else{out.start=o.n+s2;out.count=e2-s2}return out}

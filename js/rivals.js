@@ -12,10 +12,10 @@ import {SV,save} from './save.js';
 import {footY,cell,near} from './world.js';
 import {BK} from './bike.js';
 import {bubble,toast,nag,banner,hurtFrom} from './hud.js';
-import {pan} from './say.js';
+import {pan,clear} from './say.js';
 import * as S from './sound.js';
 import * as P from './paint.js';
-import {Flow,openAt,streetAt} from './crew.js';   // crew.js asks for this file first: nothing of it is used before the game runs
+import {Flow,openAt,streetAt,later} from './crew.js';   // crew.js asks for this file first: nothing of it is used before the game runs
 /* ---------- colours ---------- */
 const WH=[.60,.60,.57],BLK=[.012,.012,.014],INK=[.006,.030,.016],GREY=[.30,.29,.28],TWEED=[.105,.10,.078],STEEL=[.33,.34,.345],CAMEL=[.30,.19,.085],BOTTLE=[.005,.042,.018],PIN=[.03,.10,.055],
   DARK=[[.012,.012,.014],[.022,.026,.042],[.030,.032,.036]],HAIR=[[.018,.012,.008],[.045,.022,.010],[.10,.05,.02],[.24,.13,.05],[.17,.055,.015]];
@@ -84,9 +84,11 @@ const BAND={scarves:['scarfer','scarfer','chant','scarfer','flag','scarfer'],aul
   // how often each turns up, the further from Gorgie and the later in the day
   ODDS=[{scarves:5,auld:2,wee:2},{scarves:4,auld:1,wee:2,bucket:3,flag:3,paint:2},{scarves:2,wee:1,bucket:2,flag:2,paint:2,casuals:4,heavy:3},{paint:1,flag:1,bucket:1,casuals:3,heavy:3,firm:4,mob:2}];
 // 0 Gorgie on the first morning … 3 Leith and the hill with most of the story behind you
-export function tier(){const k=TILE.k,m=/^(-?\d+)_(-?\d+)$/.exec(k),far=m?Math.min(3,Math.max(Math.abs(+m[1]),Math.abs(+m[2]))):k==='murrayfield'?1:k==='castle'?2:3,n=Object.keys(SV.done||{}).length,l=far+(n<3?0:n<7?1:n<12?2:3)*.75;return l<1?0:l<2.2?1:l<3.6?2:3}
-export function mix(team,n,o={}){if(!SIDE[team])return[];if(o.kind)return Array(n).fill(o.kind);const O=ODDS[o.tier??tier()];let s=0;for(const k in O)s+=O[k];let r=R()*s,b='scarves';for(const k in O)if((r-=O[k])<0){b=k;break}
-  const l=BAND[b],out=[];for(let i=0;i<n;i++)out.push(l[i%l.length]);if(n<3)for(let i=0;i<n;i++)if(out[i]==='top')out[i]='casual';/* a job's own gang is there to fight: nobody who only sings, argues or paints */if(o.at)for(let i=0;i<n;i++)if(/chant|auld|painter/.test(out[i]))out[i]='scarfer';if(n===1&&out[0]==='wee'&&R()<.5)out[0]='scarfer';return out}
+// (more: past the first act, in the street, your hearts and your lessons count too. It is who comes that changes, and two of them oftener than one; never more than two)
+export const grown=()=>SV.done.derby?Math.min(1,SV.hearts.length/50)*.9+Math.min(1,((SV.up.fists||0)+(SV.up.legs||0))/6)*.9:0;
+export function tier(more=0){const k=TILE.k,m=/^(-?\d+)_(-?\d+)$/.exec(k),far=m?Math.min(3,Math.max(Math.abs(+m[1]),Math.abs(+m[2]))):k==='murrayfield'?1:k==='castle'?2:3,n=Object.keys(SV.done||{}).length,l=far+(n<3?0:n<7?1:n<12?2:3)*.75+more;return l<1?0:l<2.2?1:l<3.6?2:3}
+export function mix(team,n,o={}){if(!SIDE[team])return[];if(o.kind)return Array(n).fill(o.kind);const up=o.at?0:grown(),O=ODDS[o.tier??tier(up)];let s=0;for(const k in O)s+=O[k];let r=R()*s,b='scarves';for(const k in O)if((r-=O[k])<0){b=k;break}
+  const l=BAND[b],out=[];for(let i=0;i<n;i++)out.push(l[i%l.length]);if(n<3)for(let i=0;i<n;i++)if(out[i]==='top'&&(i||n<2||up<.8))out[i]='casual';/* a job's own gang is there to fight: nobody who only sings, argues or paints */if(o.at)for(let i=0;i<n;i++)if(/chant|auld|painter/.test(out[i]))out[i]='scarfer';if(n===1&&out[0]==='wee'&&R()<.5)out[0]='scarfer';return out}
 /* ---------- which body ---------- */
 // only bodies that are here already: nothing more is fetched or kept for them
 export function cast(team,o={},crew){const S=SIDE[team];if(!S)return null;const k=KINDS[o.boss?BOSS[o.boss]:o.kind||(crew==='thief'?'runner':'scarfer')]||KINDS.scarfer;if(o.name||k.boss)return{k,team,body:o.name};
@@ -97,7 +99,7 @@ export function cast(team,o={},crew){const S=SIDE[team];if(!S)return null;const 
 const btw=(r,t=R())=>r[0]+(r[1]-r[0])*t,vary=i=>({i,r:R(),s:R(),t:R(),h:R(),q:R()});
 export function enlist(f,c,o={}){const k=c.k,p=f.p;f.kd=k;f.kind=k.id;wear(p,k,c.team,f.vv=vary(o.slot||0));
   if(!o.scale){const h=btw(k.tall),w=btw(k.wide);p.g.scale.set(.01*w,.01*h,.01*w);f.tall=h}
-  if(!o.hp)f.hp=f.max=btw(k.hp);f.brave=1-btw(k.cour);if(k.cour[0]>=1&&!k.boss)f.hard=1;return f}
+  /* in the street they have heard of you by then, and it takes a bit more to put them down */if(!o.hp)f.hp=f.max=btw(k.hp)*(k.boss||o.at||o.stay?1:1+.2*grown());f.brave=1-btw(k.cour);if(k.cour[0]>=1&&!k.boss)f.hard=1;return f}
 export const hit=f=>btw(f.kd.dmg);
 /* ---------- what he has on ---------- */
 const col=(c,S)=>c==='g'?S.g:c==='w'?WH:c==='k'?BLK:c==='d'?mul(S.g,.42):c==='t'?TWEED:c;
@@ -249,7 +251,7 @@ export function struck(f,dmg,dx,dz,from,kind){const k=f.kd;if(from!==PL)return;
     if(k.guard&&f.p.stag<.25&&!f.wu&&R()<k.guard){if(!(f.cv>0))f.cv=.5;f.q=0;f.kx+=dx*1.2;f.kz+=dz*1.2;f.cd=Math.min(f.cd,.15);S.block();return'cover'}}
   if(k.id==='auld'&&kind!=='counter'&&!(f.sh>X.t)){f.sh=X.t+3;PL.heat=Math.min(100,PL.heat+24);let w=null;for(const q of folk)if(q.d<24&&q.p&&(!w||q.d<w.d))w=q;if(!w)for(const q of fans)if(q!==f&&q.kd&&q.state!=='down'&&q.d<24&&(!w||q.d<w.d))w=q;if(w)tell(w,pk(LINE.shame));else toast('That was an auld man. Folk saw.')}}
 // he goes down
-export function fell(f,from){const k=f.kd;if(from===PL&&!k.boss&&!NAMED[k.id]){NAMED[k.id]=1;toast(k.name.replace(/^The /,'')+'. Down.')}f.egg=0;f.mv=null;if(f.p)f.p.wind=0;
+export function fell(f,from){const k=f.kd;if(HIM&&HIM.f===f)settle();else if(from===PL&&!k.boss&&!NAMED[k.id]){NAMED[k.id]=1;toast(k.name.replace(/^The /,'')+'. Down.')}f.egg=0;f.mv=null;if(f.p)f.p.wind=0;
   if(k.id==='flag'&&!f.bare){f.bare=1;setTimeout(()=>{if(!fans.includes(f)||!f.p.mesh)return;wear(f.p,bare(k),f.team,f.vv);const a=f.yaw+1.3,x=f.x+Math.sin(a)*.9,z=f.z+Math.cos(a)*.9;prop(flagGeo(f.team),x,footY(x,z)+.03,z,f.yaw+1+R(),90)},560)}
   // the singing stops: some of them are away, the rest have lost the notion
   else if(k.id==='chant'){let q=null;for(const g of fans)if(g!==f&&g.crew===f.crew&&g.kd&&g.state==='chase'){g.egg=0;if(!g.hard&&R()<.5)g.run();else{g.wv=X.t+2.4;g.wu=0;g.tok=0;g.mv=null;g.cd=Math.max(g.cd,0)+1.2;g.brave=Math.min(.95,g.brave+.3);q=q||g}}if(q)tell(q,pk(LINE.waver))}
@@ -269,7 +271,7 @@ function regain(f){const t=f.took,p=t.p,h=t.h;f.took=null;f.thief=0;if(PT&&PT.f=
   q=q||p;q.heart&&q.heart();q.team='hearts';p.team='hearts';P.newStroke&&P.newStroke();if(t.st&&!X.claims[t.st]){X.claims[t.st]=q;if(h&&!SV.hearts.includes(h))SV.hearts.push(h);if(Object.keys(X.claims).length>=X.win)X.over=true}
   SV.quid+=10;save();S.good();setTimeout(S.coin,300);if(t.st)banner(t.st+' is Hearts again','Caught wi\u2019 the tin in his hand. +\u00a310',3,1);else toast('+\u00a310  That wall\u2019s yours again.')}
 /* ---------- things in the air and on the ground ---------- */
-let PM=null,cupG=null,pieG=null,canG=null,SP=null,NOCAN=null,PT=null,ring=0;const SHOT=[],PROPS=[],FG={},RING=[0,'#ffd267','Grab'],MKC={x:0,z:0,y:2.3,main:1,label:'Your can'},MKP={x:0,z:0,y:2.3,main:1,label:'The Painter'};
+let PM=null,cupG=null,pieG=null,bitG=null,canG=null,SP=null,NOCAN=null,PT=null,ring=0;const SHOT=[],PROPS=[],FG={},RING=[0,'#ffd267','Grab'],MKC={x:0,z:0,y:2.3,main:1,label:'Your can'},MKP={x:0,z:0,y:2.3,main:1,label:'The Painter'};
 const propMat=()=>PM||(PM=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:2}),{key:'rivalprop'})),
   tint=(g,c,c2)=>{const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){const q=c2&&Math.abs(g.attributes.position.getY(i))<.02?c2:c;a[i*3]=q[0];a[i*3+1]=q[1];a[i*3+2]=q[2]}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
 function prop(g,x,y,z,yaw,life){const m=new THREE.Mesh(g,propMat());m.position.set(x,y,z);m.rotation.y=yaw;m.receiveShadow=true;X.scene.add(m);PROPS.push({m,t:life});if(PROPS.length>6){const q=PROPS.find(q=>q.t<1e6);if(q)q.t=0}return m}
@@ -282,14 +284,31 @@ function flagGeo(team){if(FG[team])return FG[team];const Sd=SIDE[team],A=[],C=[]
   for(let i=0;i<m;i++)for(let j=0;j<n;j++){const c=Sd.pat?(j%2?WH:Sd.g):((i<m/2)!==(j<n/2)?WH:Sd.g),b=A.length/3;for(const[u,v]of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]]){A.push(...at(u/m,v/n));C.push(c[0],c[1],c[2])}I.push(b,b+2,b+1,b+1,b+2,b+3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return FG[team]=g}
 // a pie or a paper cup on its way: an arc you can walk out of
-function lob(f){const pie=R()<.5,g=pie?(pieG||(pieG=tint(new THREE.CylinderGeometry(.105,.095,.05,10),[.38,.22,.08]))):(cupG||(cupG=tint(new THREE.CylinderGeometry(.05,.037,.135,8),WH,SIDE[f.team].g))),m=new THREE.Mesh(g,propMat()),q=m.position,h=f.p.B.R_Hand;
+function lob(f){const pie=R()<.5,g=pie?pieGeo():(cupG||(cupG=tint(new THREE.CylinderGeometry(.05,.037,.135,8),WH,SIDE[f.team].g))),m=new THREE.Mesh(g,propMat()),q=m.position,h=f.p.B.R_Hand;
   if(h)h.getWorldPosition(q);else q.set(f.x,footY(f.x,f.z)+1.5,f.z);const T=cl(f.d/9.5,.5,1.1),tx=PL.x+PL.vx*T*.6,tz=PL.z+PL.vz*T*.6,ty=footY(PL.x,PL.z)+1.3;m.castShadow=true;X.scene.add(m);
   SHOT.push({m,vx:(tx-q.x)/T,vy:(ty-q.y)/T+4.9*T,vz:(tz-q.z)/T,f,pie,t:0,rest:0,done:0});S.whoosh()}
+/* ---------- a pie from a pal ---------- */
+// from his hand to yours, wherever you have got to, and a third of your health is back. o: whoever throws it, or [x, y, z] when it comes from somebody you cannot see.
+// Nobody wastes one on you while you have more than `when`, and there is never a second one in the air
+// a Scotch pie: a straight wall of hot water crust standing up round the lid, browned along the top, and the macaroni in it catching at the edges. bit: with a mouthful out of it
+function bake(bit){const P=[[0,-.024],[.078,-.024],[.088,-.018],[.094,.02],[.092,.027],[.086,.026],[.083,.012],[.06,.015],[.03,.017],[0,.016]],C=[[.2,.1,.035],[.2,.1,.035],[.17,.075,.022],[.25,.125,.04],[.13,.05,.014],[.2,.09,.026],[.17,.06,.012],[.36,.165,.03],[.4,.19,.036],[.38,.18,.034]];
+  const g=new THREE.LatheGeometry(P.map(p=>new THREE.Vector2(p[0],p[1])),30),q=g.attributes.position,n=q.count,c=new Float32Array(n*3),m=P.length;for(let i=0;i<n;i++){const j=i%m,s=Math.floor(i/m)%30;let x=q.getX(i),z=q.getZ(i),k=.86+.28*Math.abs(Math.sin(s*2.4+j*1.7));if(j>2&&j<6)q.setY(i,q.getY(i)+Math.sin(s*2.1)*.0016);
+    if(bit){const d=Math.hypot(x,z-.1);if(d<.06){const l=Math.hypot(x,z)||1,b=.1*z/l,e=b-Math.sqrt(Math.max(0,b*b-.0064));q.setX(i,x/l*e);q.setZ(i,z/l*e);k*=1.15}}c.set([C[j][0]*k,C[j][1]*k,C[j][2]*k],i*3)}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();return g}
+const GIVE=['Heid up. Macaroni.','Get that doon ye.','Catch. It\u2019s still hot.','Eat. That\u2019s an order.'],pieGeo=()=>pieG||(pieG=bake(0)),bitGeo=()=>bitG||(bitG=bake(1)),AT=new THREE.Vector3();
+export function feed(o,line,when=90){if(!(PL.hp<when)||PL.hp<=0||PL.down>0||SHOT.some(s=>s.gift))return false;const f=Array.isArray(o)?null:o;if(f){tell(f,line||pk(GIVE));if(f.p)f.p.punch(-1)}SHOT.push({gift:1,f,line:f?'':line,at:o,m:null,w:f?.3:0,t:0,T:1,a:null,rest:0});return true}
+// where you hold it: in front of your face, or of the man on the screen
+const inHand=(v,up)=>{const c=X.cam;if(c&&!PL.tp){c.getWorldDirection(v).multiplyScalar(.5).add(c.position);/* over the left fist, clear of the words in the middle */v.x-=Math.cos(PL.yaw)*.17;v.z+=Math.sin(PL.yaw)*.17;v.y+=up-.24}else v.set(PL.x-Math.sin(PL.yaw)*.36,footY(PL.x,PL.z)+1.2+up,PL.z-Math.cos(PL.yaw)*.36);return v};
+function given(s,dt,i){const f=s.f,away=()=>{if(s.m)s.m.removeFromParent();SHOT.splice(i,1)};if(PL.down>0){away();return}
+  if(!s.m){if(f){if(f.face)f.face(Math.atan2(PL.x-f.x,PL.z-f.z),dt);if((s.w-=dt)>0)return}const m=s.m=new THREE.Mesh(pieGeo(),propMat()),h=f&&f.p&&f.p.B&&f.p.B.R_Hand;if(h)h.getWorldPosition(m.position);else if(f)m.position.set(f.x,footY(f.x,f.z)+1.5,f.z);else m.position.set(...s.at);m.castShadow=true;m.scale.setScalar(.8);m.rotation.order='YXZ';X.scene.add(m);s.a=m.position.clone();s.T=cl(Math.hypot(s.a.x-PL.x,s.a.z-PL.z)/9,.6,1.8);S.whoosh()}
+  s.t+=dt;const k=s.t/s.T,m=s.m;if(k<1){m.position.lerpVectors(s.a,inHand(AT,0),k);m.position.y+=Math.sin(k*Math.PI)*(.35+s.T*.75);m.rotation.set(k*9,0,k*5);return}
+  // caught: up it goes, in two bites
+  if(!s.got){s.got=1;S.tap();PL.hp=Math.min(100,PL.hp+35)}const e=s.t-s.T;inHand(m.position,Math.min(.05,e*.15));m.rotation.set(.75,PL.yaw,0);m.scale.setScalar(.62);if(e>.3&&s.got<2){s.got=2;m.geometry=bitGeo();S.pick()}if(e>.75){S.pick();/* said when it is down: over the pie, the words hid it */toast(s.line||'Macaroni pie. That\u2019s better.');away()}}
 // it lands on you: a little health, and the edge of the picture wears it for a second
 export function splat(pie,side,hold=.2){if(SV.set.calm)return;if(!SP){SP=document.createElement('div');SP.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:6;opacity:0';document.body.append(SP)}
   const x=side>0?100:0,c=pie?['rgba(206,160,96,.94)','rgba(112,66,28,.92)']:['rgba(98,54,24,.92)','rgba(54,27,11,.9)'],b=(ox,y,w,h,i)=>`radial-gradient(${w}vmin ${h}vmin at ${x+(side>0?-ox:ox)}% ${y}%,${c[i]} 0,${c[i]} 56%,transparent 63%)`;
   SP.style.transition='none';SP.style.background=[b(5,31,8,11,0),b(8,66,11,8,0),b(13,57,3,4,0),b(1,52,25,33,1),b(3,79,7,8,1),b(10,43,5,5,1)].join(',');SP.style.opacity='1';void SP.offsetWidth;SP.style.transition=`opacity 1s ease-in ${hold}s`;SP.style.opacity='0'}
-function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i],m=s.m,q=m.position;if(s.rest>0){if((s.rest-=dt)<=0){m.removeFromParent();SHOT.splice(i,1)}continue}
+function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i];if(s.gift){given(s,dt,i);continue}const m=s.m,q=m.position;if(s.rest>0){if((s.rest-=dt)<=0){m.removeFromParent();SHOT.splice(i,1)}continue}
     s.t+=dt;s.vy-=9.8*dt;q.x+=s.vx*dt;q.y+=s.vy*dt;q.z+=s.vz*dt;m.rotation.x+=dt*9;m.rotation.z+=dt*6;const g=footY(q.x,q.z),ex=q.x-PL.x,ez=q.z-PL.z,py=q.y-footY(PL.x,PL.z);
     if(!s.done&&ex*ex+ez*ez<.27&&py>.15&&py<2.05&&PL.down<=0&&X.on){s.done=1;
       if(PL.safe>0);else if(PL.block&&PL.st>4){PL.st-=6;S.block();s.vx*=-.2;s.vz*=-.2;s.vy=1.2}
@@ -297,7 +316,7 @@ function fly(dt){for(let i=SHOT.length-1;i>=0;i--){const s=SHOT[i],m=s.m,q=m.pos
     if(q.y<=g+.03){q.y=g+.03;m.rotation.set(0,m.rotation.y,s.pie?0:HP);if(!s.pie)q.y+=.02;s.rest=9;if(ex*ex+ez*ez<200)S.splat()}else if(s.t>4||cell(q.x,q.z)===2){m.removeFromParent();SHOT.splice(i,1)}}
   for(let i=PROPS.length-1;i>=0;i--){const q=PROPS[i];if((q.t-=dt)<=0||Math.hypot(q.m.position.x-PL.x,q.m.position.z-PL.z)>160&&q.t<1e6){q.m.removeFromParent();PROPS.splice(i,1)}}}
 // for the test pages
-export const flying=()=>SHOT.filter(s=>!s.rest),lying=()=>PROPS.length,nocan=()=>NOCAN,chased=()=>PT,_t={clear(){canBack(0);PT=null;unring();for(const s of SHOT)s.m.removeFromParent();SHOT.length=0;for(const q of PROPS)q.m.removeFromParent();PROPS.length=0;for(const k in NAMED)delete NAMED[k]}};
+export const flying=()=>SHOT.filter(s=>!s.rest),lying=()=>PROPS.length,nocan=()=>NOCAN,chased=()=>PT,named=()=>HIM,_t={due(){BACK=-1},calm(){EASE=FLOOR=-1e9},clear(){canBack(0);PT=HIM=null;unring();for(const s of SHOT)s.m&&s.m.removeFromParent();SHOT.length=0;for(const q of PROPS)q.m.removeFromParent();PROPS.length=0;for(const k in NAMED)delete NAMED[k]}};
 /* ---------- the can he ran off with, and the Painter with your wall on his conscience ---------- */
 // alongside him for a moment and you have him (on foot or on the bike): nothing to press
 function reach(o,f,dt){if(f.d<(BK.on?2.5:1.7)&&PL.down<=0){o.al+=dt;if(!X.job){RING[0]=o.al/.4;X.ring=RING;ring=1}if(o.al>=.4){unring();f.hit(999,(f.x-PL.x)/Math.max(f.d,.3),(f.z-PL.z)/Math.max(f.d,.3),3,PL,'big');S.clatter();return true}}
@@ -312,11 +331,47 @@ function can(dt){const c=NOCAN;if(!c)return;if(X.job||PL.down>0){canBack(0);retu
   if(c.t<=0||!here||f.d>150){const e=Math.hypot(c.x-PL.x,c.z-PL.z),w=e>28?28/e:1,[x,z]=openAt(PL.x+(c.x-PL.x)*w,PL.z+(c.z-PL.z)*w,6),st=streetAt(x,z);c.st=1;c.x=x;c.z=z;c.m=prop(canG||(canG=tint(new THREE.CylinderGeometry(.033,.033,.19,10).rotateZ(HP),STEEL)),x,footY(x,z)+.036,z,R()*6,1e9);unring();if(here){f.cang=0;f.thief=0;tell(f,LINE.fetch)}toast('He\u2019s chucked your can'+(st?' on '+st.replace(/ (West|East)$/,''):'')+'. Go and get it.',1);return}
   if(c.t<14.1)reach(c,f,dt)}      // he has a start on you
 function hunt(dt){const o=PT;if(!o)return;const f=o.f;o.t-=dt;if(!fans.includes(f)||f.state!=='flee'||!f.took||o.t<=0||f.d>140){unring();f.thief=0;PT=null;return}f.tired=o.t<28;reach(o,f,dt)}
-function marks(){const G=X.G;if(!G)return;const M=G.marks||(G.marks=[]);M.length=0;const c=NOCAN;if(c&&!X.job){MKC.x=c.x;MKC.z=c.z;MKC.y=c.st?1.1:2.3;M.push(MKC)}if(PT&&!X.job){MKP.x=PT.f.x;MKP.z=PT.f.z;M.push(MKP)}}
+function marks(){const G=X.G;if(!G)return;const M=G.marks||(G.marks=[]);M.length=0;const c=NOCAN;if(c&&!X.job){MKC.x=c.x;MKC.z=c.z;MKC.y=c.st?1.1:2.3;M.push(MKC)}if(PT&&!X.job){MKP.x=PT.f.x;MKP.z=PT.f.z;M.push(MKP)}if(HIM&&HIM.seen&&!X.job&&PL.down<=0){const w=mem().owes;MKH.x=HIM.f.x;MKH.z=HIM.f.z;MKH.label=(w&&w.n===HIM.n?'\u00a3'+w.q+', ':'')+HIM.n;M.push(MKH)}}
+/* ---------- the ones with a name ---------- */
+// Past the first act whoever puts you down in the street is somebody. He keeps the money, and he has a name; when you are on your feet again he is a few corners off,
+// and for three minutes you are shown where. Put him down and it is yours again, with a fiver on top. Leave him, and he turns up among some other lot in a new hat.
+// And where most of a place is yours, whoever thinks it is his comes out to say so. What is owed goes with the save: SV.once.owes {n name, q pounds, k kind,
+// m side, b body, v looks, w how often he has been back}; and SV.once.hard {place: 1} for each hard man who has gone down
+const HANDLE=['Rab the Slab','Dode the Door','Big Malky','Stan the Van','Gus the Bus','Boab the Job','Cammy Two Coats','Kenny the Coat','Davie Two Dinners','Lang Lenny'],
+  HARD=['Fergus the Fridge','Murdo the Shutter','Concrete Callum','Iron Ian','Big Hamish','The Bouncer','Stewart the Stair','Tank'],HATS=[['bobble','g','w'],['bunnet','t'],['bucket','w','g'],['beanie','k','k'],['cap','g','w']],
+  // nobody new is fetched for him: one of the bodies that are here, in tweed and a green bunnet
+  HARDK={...KINDS.top,name:'The Hard Man',top:()=>({a:TWEED,b:TWEED,pat:0}),way:[2],hat:[['bunnet','g']],more:[],dmg:[11,15]},
+  mem=()=>SV.once||(SV.once={}),sum=q=>q===10?'tenner':q===5?'fiver':'\u00a3'+q,MKH={x:0,z:0,y:2.3,main:1,label:''};
+let HIM=null,BACK=240,FLOOR=-1e9,EASE=-1e9;
+// two kickings inside ten minutes: for the next ten they come on their own, half as often, and it is only the plain ones
+export const easy=()=>X.t<EASE;
+// f put you down in the street and n pounds are gone: his name, if he has one
+export function robbed(f,n){if(X.job)return'';if(X.t-FLOOR<600)EASE=X.t+600;FLOOR=X.t;later(60);const k=f&&f.kd,o=mem();if(!SV.done.derby||!(n>0)||!k||k.boss||!SIDE[f.team]||f.jobbed||!f.p)return'';
+  const h=HIM&&HIM.f===f?HIM:null,w=o.owes,v=f.vv||vary(0);if(HIM&&!h){HIM.f.stay=0;HIM=null}
+  if(h&&w&&w.n===h.n)w.q+=n;else o.owes={n:h?h.n:pk(HANDLE),q:n,k:k.id,m:f.team,b:f.p.name,v:[v.i,v.r,v.s,v.t,v.h,v.q].map(q=>+(+q).toFixed(2)),w:0};
+  /* singing, arguing and painting are no way to hold on to it */if(/chant|auld|painter/.test(k.id)){f.kd=KINDS.scarfer;f.kind='scarfer'}
+  HIM={f,n:o.owes.n,hard:h?h.hard:0,move:3,seen:0,t:180};f.stay=1;f.hard=1;save();tell(f,w&&h?'Cheers again, pal. Same time the morn?':`Cheers for the ${sum(n)}, pal.`,3.2);return o.owes.n}
+// who is due to turn up with the next lot, if anybody is
+export function comes(){if(HIM||!SV.done.derby||easy()||X.t<BACK)return null;const o=mem(),w=o.owes;if(w)return{n:w.n,k:KINDS[w.k]&&!KINDS[w.k].boss?w.k:'scarfer',m:w.m,b:ready(w.b)?w.b:undefined,w};
+  if(X.win&&Object.keys(X.claims||{}).length>=Math.ceil(X.win*.6)&&!(o.hard&&o.hard[TILE.k])){let s=0;for(const c of TILE.k)s=(s*31+c.charCodeAt(0))%997;return{n:HARD[s%HARD.length],k:'top',hard:1}}return null}
+export function dub(f,w){if(!f||!f.kd)return;HIM={f,n:w.n,hard:w.hard||0,move:0,seen:0,t:200};f.stay=1;f.hard=1;let k=f.kd;
+  if(w.hard){k=f.kd=HARDK;f.hp=f.max=140}else if(w.w){const v=w.w.v||[];f.vv={i:v[0]||0,r:v[1]??.5,s:v[2]??.5,t:v[3]??.5,h:v[4]??.5,q:v[5]??.5};w.w.w=(w.w.w||0)+1;k={...k,hat:[HATS[(w.w.w+f.vv.i)%HATS.length]]}}
+  wear(f.p,k,f.team,f.vv||(f.vv=vary(0)))}
+function settle(){const h=HIM,o=mem(),w=o.owes;HIM=null;BACK=X.t+300;h.f.stay=0;if(h.hard){(o.hard||(o.hard={}))[TILE.k]=1;SV.quid+=20}const owed=w&&w.n===h.n;if(owed){SV.quid+=w.q+5;delete o.owes}save();S.good();setTimeout(S.coin,300);
+  if(h.hard)banner(`${h.n}. Down.`,`Word gets about. +\u00a3${20+(owed?w.q+5:0)}`,2.6,1);else toast(`Your ${sum(w?w.q:10)} back, and a fiver for your trouble.`,1)}
+function him(dt){const h=HIM;if(!h)return;const f=h.f,here=fans.includes(f);/* a job has its own folk */if(X.job||!here){if(here&&f.state!=='down')f.remove();HIM=null;BACK=X.t+200;return}if(PL.down>0||X.falling)return;const w=mem().owes;
+  /* the moment you are up he is round a corner, wherever you went down: home may be right beside him. Word of it comes when you have found your feet */
+  if(!h.off){h.off=1;const far=Math.hypot(f.x-PL.x,f.z-PL.z),c=X.nodes.filter(k=>{const d=Math.hypot(k.x-PL.x,k.z-PL.z);return d>38&&d<75&&!clear(k.x,k.z,PL.x,PL.z)});if(c.length){const k=pk(c),[x,z]=openAt(k.x,k.z);f.x=x;f.z=z}else if(far<38||far>150){f.stay=0;f.remove();HIM=null;BACK=X.t+200;return}
+    Object.assign(f,{state:'wander',node:null,t:0,hp:f.max,seen:0,lost:0,wu:0,tok:0,mv:null})}
+  if(h.move>0){if((h.move-=dt)>0)return;h.seen=1;h.t=180;toast(`${h.n} has your ${sum(w?w.q:10)}. Go and get it.`,1);return}
+  // he comes round the corner at a walk, not looking for a fight till he sees you
+  if(!h.seen&&(f.d>20||!f.los)&&(h.look=(h.look||0)-dt)<0&&/wander|scene|look/.test(f.state)){h.look=4;Object.assign(f,{state:'scene',t:0,to:[PL.x,PL.z],fl:X.flow,arr:4,pace:2.1})}
+  if(!h.seen&&f.los&&f.d<24){h.seen=1;h.t=Math.max(h.t,120);tell(f,h.hard?'So you\u2019re the one wi\u2019 the paint.':'Naw. Ye\u2019re thinking o\u2019 somebody else.');toast(h.hard?`${h.n}. Thinks he runs ${TILE.name||'the place'}.`:`${h.n}, in a new hat. He has your ${sum(w?w.q:10)}.`,1);f.alert()}
+  if((h.t-=dt)<0&&!(f.state==='chase'&&f.d<25)){if(h.seen)toast(h.hard?`${h.n} is away hame. He\u2019ll be back.`:`${h.n} is away wi\u2019 your ${sum(w?w.q:10)}.`);f.stay=0;HIM=null;BACK=X.t+240+R()*240}}
 /* ---------- now and then ---------- */
 // every frame: what flies, the can, the wall to win back. Now and then: whoever is sent to paint over a heart is the Painter and bolts when he sees you coming;
 // who has a Chant Leader singing behind him; and the two big ones stand about in their own colours before the fight as well
-let tk=0;export function tick(dt){if(X.on){fly(dt);can(dt);hunt(dt)}marks();if((tk-=dt)>0)return;tk=.4;let ch=null;
+let tk=0;export function tick(dt){if(X.on){fly(dt);can(dt);hunt(dt);him(dt)}marks();if((tk-=dt)>0)return;tk=.4;let ch=null;
   for(const f of fans){const k=f.kd;if(!k)continue;if(f.state==='spray'&&!k.boss&&k!==KINDS.painter){f.kd=KINDS.painter;f.kind='painter';wear(f.p,f.kd,f.team,f.vv=vary(f.slot||0))}
     if(f.kd===KINDS.painter&&f.state==='spray'&&f.los&&f.d<6&&!f.jobbed)shy(f);if(k===KINDS.chant&&f.state==='chase')ch=ch||[],ch.push(f)}
   for(const f of fans)if(f.kd){f.egg=0;if(ch&&f.kd!==KINDS.chant&&f.state==='chase')for(const c of ch)if(c.team===f.team&&Math.hypot(c.x-f.x,c.z-f.z)<14)f.egg=1}
