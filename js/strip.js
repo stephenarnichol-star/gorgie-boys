@@ -28,3 +28,10 @@ export function cutTo(J){J.B.forEach((b,i)=>{b.ix??=i});if(!BLOCK)return;const P
   for(let j=0;j<n;j++)for(let i=0;i<w;i++)H[j*w+i]=J.hg[(j+j0)*J.hw+i+i0];J.full=[a,b,c,d];J.hg=H;J.hw=w;J.hh=n;J.b=[x0,x1,z0,z1]}
 // once the rasters are made only the block's own ground is wanted
 export function ownGround(J){if(!BLOCK)return;for(const k in J.G)if(J.G[k]&&J.G[k].i&&k!=='setts')J.G[k]=tris(J.G[k],(a,b,c,d,e,f)=>inBlock((a+c+e)/3,(b+d+f)/3))}
+
+/* A block on file: what cutTo leaves, plain, with lists of numbers as they lie in memory (base64). ?cut=name reads data/b/name.gz */
+const KIND={f:Float32Array,i:Int32Array,s:Int16Array,b:Uint8Array},tag=a=>a instanceof Float32Array?'f':a instanceof Int32Array?'i':a instanceof Int16Array?'s':a instanceof Uint8Array?'b':'';
+const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';let s='';for(let i=0;i<u.length;i+=3){const n=u[i]<<16|(u[i+1]||0)<<8|(u[i+2]||0);s+=A[n>>18]+A[n>>12&63]+(i+1<u.length?A[n>>6&63]:'=')+(i+2<u.length?A[n&63]:'=')}return s};
+export const packBlock=T=>JSON.stringify(T,(k,v)=>{if(typeof v==='function')throw Error('a block holds a function: '+k);const t=v&&ArrayBuffer.isView(v)&&tag(v);if(v&&ArrayBuffer.isView(v)&&!t)throw Error('list of another kind: '+k);return t?{$:t,d:b64(v)}:v});
+export async function readBlock(){const m=/[?&]cut=([-\w]+)/.exec(location.search);if(!m)return null;const b=await(await fetch('data/b/'+m[1]+'.gz')).arrayBuffer(),h=new Uint8Array(b,0,2),t=await new Response(h[0]===31&&h[1]===139?new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')):b).text();
+  return JSON.parse(t,(k,v)=>v&&v.$?new KIND[v.$](Uint8Array.from(atob(v.d),c=>c.charCodeAt(0)).buffer):v)}

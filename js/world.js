@@ -14,7 +14,7 @@ import {cathedral} from './cathedral.js';
 import {ST} from './masonry.js';
 import {planRail,railBridges,shadeRail,track} from './railway.js';
 import * as THREE from '../vendor/three.module.js';
-import {cutTo,ownGround,inBlock,VOID,BLOCK,st as MINE} from './strip.js';
+import {readBlock,packBlock,cutTo,ownGround,inBlock,VOID,BLOCK,st as MINE} from './strip.js';
 import {signSheet,rank,sameWords} from './shops.js';
 import {plan,wall,DOORS,front2,row,suit,aerial} from './facade.js';
 import {streetKind,mainStreet} from './front.js';
@@ -28,7 +28,7 @@ import {city} from './city.js';
 import {detail} from './detail.js';
 import {planStadium,buildStadium,skipEdge,standFace,look as stadLook,GROUND} from './stadium.js';
 import {planBowl,buildBowl} from './bowl.js';
-import {loadTile,heights,heightMap,rasters,T as TILE,CORE} from './tile.js';
+import {loadTile,heights,heightMap,rasters,stand,T as TILE,CORE} from './tile.js';
 import {wallMat,wallsReady,wear,zoneAt,wc,wc0,cast,CUT,OLD,HARL,BRICKC,dim} from './stone.js';
 import {isKirk,kirkMat,crown,scott} from './gothic.js';
 import {shape,above,roofs,kirkWall} from './roof.js';
@@ -473,7 +473,7 @@ function unseen(){const L=W.lod;let k=0,[n,c]=left;for(const l of L){const m=l[0
 const REC=globalThis.REC||null;
 const SP=n=>{if(globalThis.STEP)globalThis.STEP(n)};
 export async function build(scene,r){
-  const map=W.map=await loadTile();SP('district file read');await fetchCastle(map);cutTo(map);gb=map.b;SP('castle file, cut');const ra=rasters(map);SP('rasters');H=await park(raised(level(decked(heights(map),map,ra),gb),map),map);W.H=H;U.hgt.value=rock()||onHill()?sentOff(heightTex(map,H)):heightMap(map);U.gb.value.set(gb[0],gb[1],gb[2],gb[3]);SP('ground heights');
+  let map=BLOCK&&await readBlock();if(map){map=W.map=stand(map)}else{map=W.map=await loadTile();SP('district file read');await fetchCastle(map);cutTo(map);globalThis.DUMP?.(packBlock(TILE))}gb=map.b;SP('castle file, cut');const ra=rasters(map);SP('rasters');H=await park(raised(level(decked(heights(map),map,ra),gb),map),map);W.H=H;U.hgt.value=rock()||onHill()?sentOff(heightTex(map,H)):heightMap(map);U.gb.value.set(gb[0],gb[1],gb[2],gb[3]);SP('ground heights');
   U.openMap.value=sentOff(floorMap(map,ra,lay(ra,gb,{image:await bitmap(`data/t/${TILE.k}.webp`,0)})));
   SP('floor map');gd=ra.d;gw=ra.w;gh=ra.h;GREEN.value=ra.green;let tf=null;sentOff(ra.green,d=>{tf=new Uint8Array(gw*gh);const w=gw,h=gh,x0=gb[0],z0=gb[2],lw=new Uint8Array(w*h+7>>3);for(let i=0;i<tf.length;i++){tf[i]=Math.max(d[i*4],d[i*4+1]);if(d[i*4]>70)lw[i>>3]|=1<<(i&7)}
     // (walk.js still asks where the lawns are when it measures a pavement you come near to: one bit a square metre is kept, for the same answer as cars.js gives)

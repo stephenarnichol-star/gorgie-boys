@@ -50,7 +50,7 @@ let ready;export function wallMat(r){const N=SMALL?512:1024;
   // each layer goes straight from the unpacked picture to its place on the chip, one at a time
   const left=new Map([[A,NL],[B,NL]]);r.initTexture(A);r.initTexture(B);A.generateMipmaps=B.generateMipmaps=false;
   const one=async(t,i)=>{const u=DIR+'w'+i+'_'+t.k+(t.k==='c'?'.webp':'.jpg');THREE.DefaultLoadingManager.itemStart(u);const im=await bitmap(u).catch(()=>{lost.push(u);const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=N;g.fillStyle=t.k==='c'?'#8a8378':'#8080ff';g.fillRect(0,0,N,N);return c});const n=left.get(t)-1;left.set(t,n);t.generateMipmaps=!n;r.copyTextureToTexture({isTexture:true,image:im},t,null,{x:0,y:0,z:i});if(im.close)im.close();THREE.DefaultLoadingManager.itemEnd(u)};
-  ready=Promise.all([A,B].flatMap(t=>[...Array(NL).keys()].map(i=>one(t,i))));
+  ready=globalThis.NOPIX?Promise.resolve():Promise.all([A,B].flatMap(t=>[...Array(NL).keys()].map(i=>one(t,i))));
   const m=dress(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,metalness:0}),{key:'wall',uniforms:{wA:{value:A},wB:{value:B}},vpars:'varying vec2 wU;varying float wH;',vbegin:'wU=uv;{vec3 c=color.rgb;c.rg-=4.*floor(c.rg*.25+.01);wH=floor(fract(dot(c,vec3(91.7,47.3,13.1))*3.)*64.+.5);}',
     fpars:`varying float wH;varying vec2 wU;uniform mediump sampler2DArray wA,wB;const vec2 WS[${NL}]=vec2[${NL}](${SCALE.map(s=>`vec2(${(1/s[0]).toFixed(4)},${(1/s[1]).toFixed(4)})`).join(',')});const float WK[${NL}]=float[${NL}](${CHROMA.map(v=>v.toFixed(2)).join(',')});vec4 wn_=vec4(0.);float wS=0.;vec3 wT,wb_=vec3(0.);
       float h1_(float a,float b){return fract(sin(a*12.9898+b*78.233)*43758.5453);}`,

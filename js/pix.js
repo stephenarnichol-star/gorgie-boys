@@ -14,6 +14,8 @@ export const read=async(u,n=0)=>{try{const r=await fetch(u);if(!r.ok){const e=ne
 // a picture, ready for the chip: upside down when flip is set, because these cannot be turned over on the way in
 export const bitmap=async(u,flip=1,pm=0,o)=>{if(old)return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u instanceof Blob?URL.createObjectURL(u):u});return createImageBitmap(u instanceof Blob?u:await(await read(u)).blob(),{imageOrientation:flip?'flipY':'none',premultiplyAlpha:pm?'premultiply':'none',colorSpaceConversion:'none',...o})};
 export function load(u,{srgb=0,flip=1,pm=0,an=4,wrap=1,then,name=u}={}){const t=new THREE.Texture();t.name=name;t.flipY=old&&!!flip;t.premultiplyAlpha=old&&!!pm;t.anisotropy=an;if(wrap)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;
+  // a worker that only makes shapes wants no pictures: the page has them
+  if(globalThis.NOPIX){t.ready=Promise.resolve();return t}
   DM.itemStart(name);t.ready=bitmap(u,flip,pm).then(im=>{t.image=im;t.needsUpdate=true;if(then)then(t,im);t.onUpdate=()=>{t.onUpdate=null;if(im.close){t.image={width:im.width,height:im.height};im.close()}}},()=>{lost.push(name);DM.itemError(name)}).finally(()=>DM.itemEnd(name));return t}
 // by name: x_c is a colour, x_n bumps, x_r roughness and dirt
 const END=n=>/_n$/.test(n)?'.jpg':'.webp';

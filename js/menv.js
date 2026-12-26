@@ -8,4 +8,4 @@ g.HTMLCanvasElement||=OffscreenCanvas;g.HTMLElement||=class{};g.Image||=class{};
 g.document={createElement:el,createElementNS:(a,n)=>el(n),getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){},removeEventListener(){},body:el('body'),head:el('head'),documentElement:el('html'),fonts:g.fonts||{ready:Promise.resolve(),load:()=>Promise.resolve([]),add(){}},hidden:false,visibilityState:'visible',hasFocus:()=>true};
 g.LD={up:0,phone:1,lite:1,small:0,p(){},step(){},say(){},fonts:()=>Promise.resolve()};
 // no lights and no shadows here (render.js)
-g.NOSUN={setup(){},sky(){},hook(){},caster(){}};
+g.NOPIX=1;g.NOSUN={setup(){},sky(){},hook(){},caster(){}};

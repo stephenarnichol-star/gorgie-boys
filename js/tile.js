@@ -39,6 +39,8 @@ function onRim(J,R,buf){if(!R.length)return;const[ox,oz]=J.o,b=J.b,H=heights(J),
   const two=v=>Math.round(v*100)/100;
   // where the file has the street right to within a metre it is left as it is
   for(const[q,e]of R){const{hi,lo,m}=corners(q,at);if(Math.abs(hi-q.y)<1&&Math.abs(lo-q.y0)<1)continue;q.y=two(hi);q.y0=two(lo);q.h=two(Math.max(2,e-(hi-m)))}}
+// a block that was cut out beforehand (js/strip.js) takes the place of the district's file
+export const stand=o=>(T=o,o.J);
 export async function loadTile(){const k=await where,st=layer(k,gz),hills=gz(HILLS).then(b=>(KEPT.set(HILLS,b),b)).catch(()=>null);
   const td=b=>JSON.parse(new TextDecoder().decode(b)),[J,land,L,mt,bays,ways,wl]=await Promise.all([gz(`data/t/${k}.json.gz`).then(td),gz(`data/t/${k}.land.gz`).then(td).catch(()=>({})),read('data/lines.json').then(r=>r.json()).catch(()=>null),read('data/trees.json').then(r=>r.json()).then(j=>j[k]?Uint8Array.from(atob(j[k]),c=>c.charCodeAt(0)):null).catch(()=>null),read(`data/t/${k}.bays`).then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&new Int16Array(b)).catch(()=>null),gz('data/ways.gz').then(td).catch(()=>null),read('data/water.json').then(r=>r.json()).then(j=>j[k]).catch(()=>null)]);J.bays=bays;J.ways=nearWays(ways,J);for(const i in land)if(J.B[i]&&J.B[i].k!=='stand')J.B[i].L=land[i];if(J.trees)J.trees.forEach((t,i)=>{t[3]=!mt||i>>3>=mt.length?1:mt[i>>3]>>(i&7)&1});T={k,o:J.o,name:INDEX[k].n,J,L};
   const pair=(v,s)=>{const o=new Float32Array(v.length);let a=0,b=0;for(let i=0;i<v.length;i+=2){a+=v[i];b+=v[i+1];o[i]=a/s;o[i+1]=b/s}return o};
