@@ -15,7 +15,7 @@ import {ST} from './masonry.js';
 import {planRail,railBridges,shadeRail,track} from './railway.js';
 import * as THREE from 'three';
 import {cutTo,ownGround,inBlock,VOID,BLOCK,st as MINE} from './strip.js';
-import {signSheet,rank} from './shops.js';
+import {signSheet,rank,sameWords} from './shops.js';
 import {plan,wall,DOORS,front2,row,suit,aerial} from './facade.js';
 import {streetKind,mainStreet} from './front.js';
 import {paint,ramps,setDrops,dropAt,dropNear,DROPD} from './marks.js';
@@ -42,7 +42,8 @@ import {initOcc,look,hide,all} from './occlude.js';
 import {GREEN,LAND,GRASSAT,blades,bump,bars} from './yard.js';
 import {floorMap,feet,FOOT} from './floor.js';
 export const W={segs:new Map(),cars:[],roads:[],signs:[]};
-export const rng=s=>()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// .at(x,z): start afresh from a place in the city (a metre and an eighth fine), so that what is drawn there hangs on nothing that was drawn before
+export const rng=s0=>{let s=s0;const f=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};f.at=(x,z)=>{s=Math.imul(Math.imul(Math.round((x+TILE.o[0])*8)^s0,73856093)^Math.round((z+TILE.o[1])*8),19349663)|0;return f};return f};
 export let H=null;
 let gd,gw,gh,gb;let room=null,held=null;
 // step indoors: the same questions (how high, what is here, which walls) now get answered by the room
@@ -281,7 +282,7 @@ let EV=null;const evenUp=()=>{EV=W.map;onCock();for(const b of W.map.B)if(b.k===
 // does this wall look out on a road, with no building in between?
 const toRoad=(x,z,nx,nz)=>{for(let d=2;d<=12;d+=1.5){const k=cell(x+nx*d,z+nz*d);if(k===1)return true;if(k===2&&d>2)return false}return false};
 function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.cut){const f={...p,k:'flats'};hip(f,bi);p.i=f.i;p.tv=f.tv;building(p,bi,shops&&shops.filter(q=>p.m2[q[1]]!==undefined).map(q=>[0,p.m2[q[1]],...q.slice(2)]))}return}HOME=TILE.k==='0_0';if(b.k==='bowl')return;if(landmark(b,bi)||heart(b,bi)||gorgie(b,bi)){b.own=1;return}/* Buccleuch Place is one terrace of one stone: the survey has a rendered front in the middle of it */if(b.s===62121&&TILE.k==='3_-1')b.m='s';const mod=isModern(b);if(!mod&&b.m==='g'&&b.h>9&&b.k!=='shed')b.m='s';if(!mod&&!b.std&&/flats|house/.test(b.k)){const c=b.r[0].c,z=zoneAt(c[0],c[1],TILE.name),thin=z==='old'||z==='new',sk=thin?mainStreet(b,z):'';if(sk&&(b.k==='flats'||shops)||b.k==='house'&&shops&&b.h>3.2)b.k='tenement'}if(prep(b)){b.i=null;landTop(b)}else if(mod)b.i=null;else hip(b,bi);
-  const R=rng(b.s*7+bi),ten=b.k==='tenement',y0=b.y0-.6,top0=b.y+b.h,LS=b.L?shape(b,shops):null;
+  sameWords(b.s);const R=rng(b.s*7).at(b.r[0].c[0],b.r[0].c[1]),ten=b.k==='tenement',y0=b.y0-.6,top0=b.y+b.h,LS=b.L?shape(b,shops):null;
   if(b.n==='Scott Monument'){scott(b);b.r.forEach(r=>{const c=r.c,n=c.length/2;for(let i=0;i<n;i++){const j=(i+1)%n,L=Math.hypot(c[j*2]-c[i*2],c[j*2+1]-c[i*2+1]);if(L<.05)continue;const dx=(c[i*2]-c[j*2])/L,dz=(c[i*2+1]-c[j*2+1])/L;addSeg({ax:c[j*2],az:c[j*2+1],dx,dz,L,nx:-dz,nz:dx,y0:b.y0-1,y1:b.y+30,fr:0,b:bi})}});return}
   const wr=wear(b,R,TILE.name),bay=ten&&R()<.62&&wr.zone!=='new'&&wr.zone!=='old',railed=wr.zone==='old'?R()<0:R()<.6,tv=.9+R()*.2;
   const old=ten||b.k==='school',kind=(k=>k==='metal'&&/flats|house|tenement|school/.test(b.k)?'h':k)(!old&&b.k!=='shed'&&b.m&&!(b.m==='b'&&/old|new/.test(wr.zone))?({s:'s',h:'h',b:'b',g:'metal',m:'metal'})[b.m]:old||b.L||wr.zone==='old'||wr.zone==='new'?'s':b.k==='house'?(R()<.42?'s':R()<.8?'h':'b'):b.k==='flats'?(R()<.62?'h':'b'):b.k==='stand'?'metal':['b','h','metal'][Math.floor(R()*3)]);
@@ -328,7 +329,7 @@ function building(b,bi,shops){if(EV!==W.map)evenUp();if(b.cut){for(const p of b.
     // how far a moulding has to run on to meet the one round the corner
     const turn=(p,q2,sg)=>{const X=c[p*2]-c[q2*2],Z=c[p*2+1]-c[q2*2+1],l=Math.hypot(X,Z);if(l<.05)return 0;const ex=X/l,ez=Z/l,mxn=-ez,mzn=ex;return Math.max(-1.2,Math.min(1.2,(mxn*dx+mzn*dz)*sg/Math.max(.35,1+mxn*nx+mzn*nz)))};
     const h=(i+n-1)%n,j2=(j+1)%n,ext=[ring.e[j]&1?0:turn(j,j2,-1),ring.e[h]&1?0:turn(h,i,1)];
-    wall(b,{ret,L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R:pw?rng(b.s*13+i):R,over:pw&&pw.at,rng:pw&&[pw.lo,pw.hi],seg,top,fr:pw?0:fr,ten,stony,rear,mn:pl.mn,mat:rear?'wall':front,col:pw?PW:rear?RR:FC,low0:kind==='s'&&ten&&!rear&&wr.zone==='new'&&bi%10<7?rust:null,sk,wr,mine,shopf,bay,railed,pl,style,ext,bi});
+    wall(b,{ret,L,bx,bz,dx,dz,nx,nz,mx,mz,uo,trim,R:pw?rng(b.s*13+i):R,over:pw&&pw.at,rng:pw&&[pw.lo,pw.hi],seg,top,fr:pw?0:fr,ten,stony,rear,mn:pl.mn,mat:rear?'wall':front,col:pw?PW:rear?RR:FC,low0:kind==='s'&&ten&&!rear&&wr.zone==='new'&&b.s%10<7?rust:null,sk,wr,mine,shopf,bay,railed,pl,style,ext,bi});
   }});
   const top=top0;if(LS){roofs(b,LS,{m:front,c:FC},{kirk,old:wr.zone==='old'||wr.zone==='new',trim:wr.trim,T:KT,stack:(x,z,ex,ez,l,ya,yb)=>chimney(x,z,ex,ez,Math.min(l,4.2),ya,yb,R,tone)});return}
   // roof
@@ -415,7 +416,7 @@ function openLand(map){const S=2,w=Math.ceil(gw/S),h=Math.ceil(gh/S),d=new Float
   yards(yd,w,h,S,gb);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const o=j*w+i;if(yd[o]===1&&paved(gb[0]+i*S,gb[2]+j*S)){d[o]=Math.min(d[o],.4);b[o]=3}}t.needsUpdate=true;
   W.yardAt=(x,z)=>{const i=Math.floor((x-gb[0])/S),j=Math.floor((z-gb[2])/S);return i>=0&&j>=0&&i<w&&j<h&&yd[j*w+i]===1};
-  W.grassy=(x,z)=>{if(Math.hypot(x+TILE.o[0]-2345,z+TILE.o[1]+1478)<32||W.mown&&W.mown(x,z))return false;const i=Math.floor((x-gb[0])/S),j=Math.floor((z-gb[2])/S);if(i<0||j<0||i>=w||j>=h)return false;const o=j*w+i;return yd[o]===2||yd[o]===1&&d[o]*S>1.6||d[o]>0&&(yd[o-1]===2||yd[o+1]===2||yd[o-w]===2||yd[o+w]===2)};const R=rng(77);let n=0;for(let j=0;j<h;j+=5)for(let i=0;i<w;i+=5){const x=gb[0]+(i+R()*5)*S,z=gb[2]+(j+R()*5)*S,o=Math.floor((z-gb[2])/S)*w+Math.floor((x-gb[0])/S);if(W.mown&&W.mown(x,z))continue;if(yd[o]&&d[o]*S>9&&R()<(TILE.k==='arthurs-seat'?Math.hypot(x-hillTop()[0],z-hillTop()[1])<75?0:.16:rock()&&inCastle(x,z)>-70&&inCastle(x,z)<-2&&gn(x,z)[1]<.88?.62:yd[o]===2?.05:zoneAt(x,z,TILE.name)==='old'?0:.45)){W.shrubs.push([x+(R()-.5)*7,z+(R()-.5)*7])}if(yd[o]&&d[o]*S>(yd[o]>1?7:9)&&R()<(yd[o]>1?.34:.6)&&0){n++}}W.newTrees=n}
+  W.grassy=(x,z)=>{if(Math.hypot(x+TILE.o[0]-2345,z+TILE.o[1]+1478)<32||W.mown&&W.mown(x,z))return false;const i=Math.floor((x-gb[0])/S),j=Math.floor((z-gb[2])/S);if(i<0||j<0||i>=w||j>=h)return false;const o=j*w+i;return yd[o]===2||yd[o]===1&&d[o]*S>1.6||d[o]>0&&(yd[o-1]===2||yd[o+1]===2||yd[o-w]===2||yd[o+w]===2)};const R=rng(77);let n=0;for(let j=0;j<h;j+=5)for(let i=0;i<w;i+=5){R.at(gb[0]+i*S,gb[2]+j*S);const x=gb[0]+(i+R()*5)*S,z=gb[2]+(j+R()*5)*S,o=Math.floor((z-gb[2])/S)*w+Math.floor((x-gb[0])/S);if(W.mown&&W.mown(x,z))continue;if(yd[o]&&d[o]*S>9&&R()<(TILE.k==='arthurs-seat'?Math.hypot(x-hillTop()[0],z-hillTop()[1])<75?0:.16:rock()&&inCastle(x,z)>-70&&inCastle(x,z)<-2&&gn(x,z)[1]<.88?.62:yd[o]===2?.05:zoneAt(x,z,TILE.name)==='old'?0:.45)){W.shrubs.push([x+(R()-.5)*7,z+(R()-.5)*7])}if(yd[o]&&d[o]*S>(yd[o]>1?7:9)&&R()<(yd[o]>1?.34:.6)&&0){n++}}W.newTrees=n}
 function dirs(map){openLand(map);const S=2,w=Math.ceil(gw/S),h=Math.ceil(gh/S),d=new Uint8Array(w*h*4),B=new Float32Array(w*h).fill(1e9);
   for(const r of map.roads)for(let i=0;i<r.l.length-2;i+=2){const ax=r.l[i],az=r.l[i+1],dx=r.l[i+2]-ax,dz=r.l[i+3]-az,L=Math.hypot(dx,dz);if(L<.5)continue;const ex=dx/L,ez=dz/L,R=14,i0=Math.max(0,Math.floor((Math.min(ax,ax+dx)-R-gb[0])/S)),i1=Math.min(w-1,Math.ceil((Math.max(ax,ax+dx)+R-gb[0])/S)),j0=Math.max(0,Math.floor((Math.min(az,az+dz)-R-gb[2])/S)),j1=Math.min(h-1,Math.ceil((Math.max(az,az+dz)+R-gb[2])/S));
     for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const x=gb[0]+(k+.5)*S-ax,z=gb[2]+(j+.5)*S-az,t=Math.max(0,Math.min(L,x*ex+z*ez)),q=Math.hypot(x-ex*t,z-ez*t),o=j*w+k;if(q<B[o]-.01){B[o]=q;d[o*4]=127.5+ex*127;d[o*4+1]=127.5+ez*127}}}
@@ -448,7 +449,7 @@ async function props(scene,map){const R=rng(9);
   const pot=new THREE.CylinderGeometry(.13,.16,.7,8,1);pot.translate(0,.35,0);inst(scene,pot,dress(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),{key:'pot',vpars:'varying float vK;',vbegin:'vK=fract(sin(dot(floor(instanceMatrix[3].xz/2.6),vec2(12.9898,78.233)))*43758.5453);',fpars:'varying float vK;',color:'diffuseColor.rgb=(vK<.6?vec3(.31,.255,.155):vec3(.190,.088,.052))*(.8+.4*fract(vK*7.3));'}),W.pots);
   for(const[g,m]of await prop('tarp')){inst(scene,g,dress(m,{}),W.tarps.map(t=>[t[0],H(t[0],t[1])-.12,t[1],1,t[2]+Math.PI/2]),true,45)}
   for(const[n,l,f]of[['cabinet',W.st.cab,80],['manhole',W.st.man,50]])for(const[g,m]of await prop(n)){if(n==='manhole'){g.translate(0,-.0345,0);m.color.set(.50,.56,.62)}inst(scene,g,dress(m,{}),l,false,f)}
-  const bags=[],crd=[];for(const b of map.B){if(b.k!=='tenement'||R()<.88||/^(old|new)$/.test(zoneAt(b.r[0].c[0],b.r[0].c[1],TILE.name)))continue;const r=b.r[0],n=r.c.length/2;for(let i=0;i<n;i++){if(!(r.e[i]>>1))continue;const j=(i+1)%n,t=R(),x=r.c[i*2]*(1-t)+r.c[j*2]*t,z=r.c[i*2+1]*(1-t)+r.c[j*2+1]*t,l=Math.hypot(r.c[j*2]-r.c[i*2],r.c[j*2+1]-r.c[i*2+1]);if(l<4)continue;const nx=(r.c[j*2+1]-r.c[i*2+1])/l,nz=-(r.c[j*2]-r.c[i*2])/l;if(R()<.3){const X=x+nx*.5+nz*1.4,Z=z+nz*.5-nx*1.4;crd.push([X,H(X,Z),Z,1,R()*6])}for(let k=0;k<1+R()*2;k++){const X=x+nx*(.55+R()*.4)+nz*k*.5,Z=z+nz*(.55+R()*.4)-nx*k*.5;bags.push([X,H(X,Z),Z,.8+R()*.4,R()*6])}break}}
+  const bags=[],crd=[];for(const b of map.B){if(b.k!=='tenement'||b.ctx||R.at(b.r[0].c[0],b.r[0].c[1])()<.88||/^(old|new)$/.test(zoneAt(b.r[0].c[0],b.r[0].c[1],TILE.name)))continue;const r=b.r[0],n=r.c.length/2;for(let i=0;i<n;i++){if(!(r.e[i]>>1))continue;const j=(i+1)%n,t=R(),x=r.c[i*2]*(1-t)+r.c[j*2]*t,z=r.c[i*2+1]*(1-t)+r.c[j*2+1]*t,l=Math.hypot(r.c[j*2]-r.c[i*2],r.c[j*2+1]-r.c[i*2+1]);if(l<4)continue;const nx=(r.c[j*2+1]-r.c[i*2+1])/l,nz=-(r.c[j*2]-r.c[i*2])/l;if(R()<.3){const X=x+nx*.5+nz*1.4,Z=z+nz*.5-nx*1.4;crd.push([X,H(X,Z),Z,1,R()*6])}for(let k=0;k<1+R()*2;k++){const X=x+nx*(.55+R()*.4)+nz*k*.5,Z=z+nz*(.55+R()*.4)-nx*k*.5;bags.push([X,H(X,Z),Z,.8+R()*.4,R()*6])}break}}
   for(const[g,m]of await prop('bag'))inst(scene,g,dress(m,{}),bags,true,60);
   for(const[g,m]of await prop('box'))inst(scene,g,dress(m,{}),crd,true,50);
 

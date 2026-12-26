@@ -129,7 +129,7 @@ export function kit(scene,map){shapes();const R=rng(515),A=[],B=[],C=[],solid=(x
     for(const[u,v,l]of[[0,1,a0],[1,0,b0],[0,-1,a0],[-1,0,b0]]){const d=v?b0:a0,R=(o,h,i)=>v?P(o*v,h,(d-i)*v):P((d-i)*u,h,-o*u);q(R(-l,-.2,0),R(l,-.2,0),R(l,t-e,0),R(-l,t-e,0),[u,0,v],l,.35);q(R(-l,t-e,0),R(l,t-e,0),R(l-e,t,e),R(-l+e,t,e),[u*.7,.7,v*.7],l,.03)}
     q(P(-a0+e,t,b0-e),P(a0-e,t,b0-e),P(a0-e,t,-b0+e),P(-a0+e,t,-b0+e),[0,1,0],.48,.28)};
   const room=(x,z,r)=>fine(x,z)&&fine(x+r,z)&&fine(x-r,z)&&fine(x,z+r)&&fine(x,z-r);
-  for(let[k,x,z,d,v]of map.fur){if(!fine(x,z))continue;const n=toRoad(x,z,22);
+  for(let[k,x,z,d,v]of map.fur){if(!fine(x,z))continue;R.at(x,z);const n=toRoad(x,z,22);
     // half a metre clear of the kerb, and a telephone cabinet with its back to the wall
     if(n&&k!==4&&k!==2&&k!==10&&n[2]<.65){x-=n[0]*(.65-n[2]);z-=n[1]*(.65-n[2])}if(k===8&&n&&n[2]<8){for(let q=.2;q<6;q+=.1)if(cell(x-n[0]*q,z-n[1]*q)===2){x-=n[0]*(q-.34);z-=n[1]*(q-.34);break}}
     if(k===4?!fine(x,z):!room(x,z,.3)||k===5&&!room(x,z,.55))continue;if(W.cars.some(c=>c.l<3&&Math.hypot(c.x-x,c.z-z)<.55))continue;const face=d>=0?Math.atan2(Math.sin(d*Math.PI/180),-Math.cos(d*Math.PI/180)):n?Math.atan2(n[0],n[1]):0,back=face+Math.PI;
